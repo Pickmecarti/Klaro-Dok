@@ -1,0 +1,20 @@
+{
+  "name": "Klaro, Dok!",
+  "short_name": "Klaro, Dok!",
+  "description": "Leave the clinic ready.",
+  "start_url": "./",
+  "background_color": "#f7f9fb",
+  "theme_color": "#0d695f",
+  "icons": [
+    {
+      "src": "icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}
