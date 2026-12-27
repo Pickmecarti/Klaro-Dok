@@ -1,8 +1,8 @@
 {
   "name": "app",
-  "displayName": "App",
+  "displayName": "Klaro, Dok!",
   "private": true,
-  "description": "Minimal Agent-Native app.",
+  "description": "Bilingual senior companion for doctor-reviewed medicines and check-ups.",
   "type": "module",
   "scripts": {
     "migrate:production": "tsx scripts/migrate-production.js && pnpm db:migrate",

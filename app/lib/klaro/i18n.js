@@ -339,6 +339,10 @@ const words = {
     "Phone sign-in is not ready yet. The app owner needs to enable Phone Auth and set up SMS delivery in Supabase.",
     "Hindi pa handa ang pag-sign in gamit ang telepono. Kailangang i-enable ng may-ari ang Phone Auth at mag-set up ng SMS sa Supabase.",
   ],
+  phoneSmsFailed: [
+    "Supabase could not send the code. For a no-SMS demo, use the exact test phone number saved in Supabase Auth; for real numbers, set up SMS delivery.",
+    "Hindi naipadala ng Supabase ang code. Para sa demo na walang SMS, gamitin ang eksaktong test phone number na naka-save sa Supabase Auth; para sa totoong numero, ayusin ang pagpapadala ng SMS.",
+  ],
   errSync: [
     "Your account is ready, but its data could not sync yet. Check your connection and try again.",
     "Handa na ang account mo, pero hindi pa nasi-sync ang data. Tingnan ang koneksyon at subukan ulit.",

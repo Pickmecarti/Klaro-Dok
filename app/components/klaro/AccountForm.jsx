@@ -19,6 +19,7 @@ const ERRORS = {
   rate_limited: "errRateLimited",
   verification_expired: "errVerificationExpired",
   phone_unconfigured: "phoneUnconfigured",
+  phone_sms_failed: "phoneSmsFailed",
   sync: "errSync",
 };
 
