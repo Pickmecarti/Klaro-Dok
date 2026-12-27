@@ -47,10 +47,16 @@ Apply the five stages in `app-quality-bar` before presenting changed workflows a
 
 ## Klaro, Dok! (this app)
 
-Patient-only, senior-friendly phone web app; English and Tagalog (`app/lib/klaro/i18n.ts`).
+Patient-only, senior-friendly phone web app; English and Tagalog (`app/lib/klaro/i18n.js`).
 
-- No login, one patient per phone: all records stay in the browser (`app/lib/klaro/store.ts`), not SQL. This is deliberate and overrides the SQL rule above.
+- Patients use Supabase phone/password Auth with SMS verification and no MFA at the user's request; document the phone-number recycling risk. Agent-Native's framework auth remains separate.
+- Patient profile, medicines, appointments, dose history, and saved prescription text sync to `public.klaro_patient_state`. The row is private to its `auth.uid()` owner through RLS; local storage is a device cache, not the cloud source of truth.
+- Pill/package photos live in the private `klaro-pill-photos` bucket under the patient's user-id folder. Store object paths in patient state, never image data URLs. Prescription scan images are not retained.
+- Supabase Realtime is scoped to the signed-in patient's own state row. Cross-device conflicts require an explicit choice of which copy to keep.
+- Never expose patient records through agent actions or public reads. The public `todos` table is an isolated connection test, not patient data.
 - A medicine enters the tracker only through `confirmByDoctor()`, after patient review.
 - Unclear prescription text is flagged, never guessed (`actions/read-prescription.ts`).
 - Reminders work only while the app is open; the family message is a labeled demo.
 - Look: deep teal, off-white, yellow highlight, DM Sans and DM Serif Display, one light theme.
+
+Supabase browser configuration uses `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Never use a Supabase secret key in browser code. Hosted phone sign-up requires a configured SMS provider; production also needs the framework's `DATABASE_URL` and `BETTER_AUTH_SECRET`.

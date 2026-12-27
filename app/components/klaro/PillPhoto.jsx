@@ -1,7 +1,8 @@
 import { IconCamera, IconPhoto, IconTrash } from "@tabler/icons-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-import { setPillPhoto } from "@/lib/klaro/store";
+import { removePillPhoto, savePillPhoto } from "@/lib/klaro/account";
+import { supabase } from "@/lib/supabase.client";
 import { cn } from "@/lib/utils";
 
 import { Big, Modal, buttonClass, useT } from "./ui";
@@ -21,12 +22,54 @@ const fileButton = "focus-within:outline-4 focus-within:outline-ring";
 
 export function PillPhoto({ photo }) {
   const { t } = useT();
+  const [source, setSource] = useState(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    let objectUrl;
+    setSource(null);
+    setFailed(false);
+    if (!photo) return undefined;
+    if (photo.startsWith("data:")) {
+      setSource(photo);
+      return undefined;
+    }
+
+    supabase.storage
+      .from("klaro-pill-photos")
+      .download(photo)
+      .then(({ data, error }) => {
+        if (error) throw error;
+        objectUrl = URL.createObjectURL(data);
+        if (active) setSource(objectUrl);
+        else URL.revokeObjectURL(objectUrl);
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [photo]);
+
   return photo ? (
-    <img
-      src={photo}
-      alt={t("pillPhoto")}
-      className="h-72 w-full rounded-2xl border bg-card object-contain"
-    />
+    source ? (
+      <img
+        src={source}
+        alt={t("pillPhoto")}
+        className="h-72 w-full rounded-2xl border bg-card object-contain"
+      />
+    ) : (
+      <p
+        role={failed ? "alert" : "status"}
+        className="flex h-72 w-full items-center justify-center rounded-2xl border p-4 text-center font-bold"
+      >
+        {t(failed ? "photoReadFail" : "photoLoading")}
+      </p>
+    )
   ) : (
     <p className="flex h-72 w-full items-center justify-center rounded-2xl border-2 border-dashed p-4 text-center font-bold">
       {t("noPillPhoto")}
@@ -39,6 +82,7 @@ export function PillPhotoEditor({ medicine }) {
   const [pending, setPending] = useState(null);
   const [problem, setProblem] = useState(null);
   const [removing, setRemoving] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   const choose = async (e) => {
     const file = e.target.files?.[0];
@@ -52,13 +96,22 @@ export function PillPhotoEditor({ medicine }) {
     }
   };
 
-  const store = (photo) => {
-    if (setPillPhoto(medicine.id, photo)) {
+  const store = async (photo) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      if (photo) await savePillPhoto(medicine.id, photo);
+      else if (!(await removePillPhoto(medicine.id))) {
+        setProblem("photoSaveFail");
+        return;
+      }
       setPending(null);
       setRemoving(false);
       setProblem(null);
-    } else {
+    } catch {
       setProblem("photoSaveFail");
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -113,7 +166,9 @@ export function PillPhotoEditor({ medicine }) {
           <p className="text-2xl font-bold text-primary">{medicine.name}</p>
           <p className="text-xl">{medicine.dosage}</p>
           {note}
-          <Big onClick={() => store(pending)}>{t("savePhoto")}</Big>
+          <Big disabled={busy} onClick={() => store(pending)}>
+            {busy ? t("saving") : t("savePhoto")}
+          </Big>
           <Big variant="secondary" onClick={() => setPending(null)}>
             {t("retakePhoto")}
           </Big>
@@ -124,7 +179,7 @@ export function PillPhotoEditor({ medicine }) {
           <p className="text-2xl font-bold">{t("removePhotoAsk")}</p>
           {note}
           <Big onClick={() => setRemoving(false)}>{t("cancel")}</Big>
-          <Big variant="secondary" onClick={() => store(null)}>
+          <Big variant="secondary" disabled={busy} onClick={() => store(null)}>
             {t("yesRemove")}
           </Big>
         </Modal>

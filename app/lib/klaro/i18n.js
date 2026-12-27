@@ -250,9 +250,27 @@ const words = {
     "Hindi mabuksan ang litrato. Pumili ng iba.",
   ],
   photoSaveFail: [
-    "Your phone could not save this photo. Try another photo, or remove a photo from another medicine.",
-    "Hindi ma-save ng telepono ang litrato. Subukan ang ibang litrato, o alisin ang litrato ng ibang gamot.",
+    "We could not save this photo to your account. Your current copy is kept on this phone. Check your connection and try again.",
+    "Hindi ma-save ang litrato sa account mo. Nananatili ang kasalukuyang kopya sa teleponong ito. Tingnan ang koneksyon at subukan ulit.",
   ],
+  photoLoading: [
+    "Opening your private photo…",
+    "Binubuksan ang pribadong litrato…",
+  ],
+  finishProfile: [
+    "Finish setting up your account",
+    "Tapusin ang pag-set up ng account",
+  ],
+  verifyPhone: ["Check your phone", "Tingnan ang iyong telepono"],
+  verifyPhoneHelp: [
+    "Type the 6-digit code sent to your phone.",
+    "Ilagay ang 6 na digit na code na ipinadala sa telepono mo.",
+  ],
+  verificationCode: ["6-digit code", "6 na digit na code"],
+  checkingCode: ["Checking code…", "Sinusuri ang code…"],
+  resendCode: ["Send a new code", "Magpadala ng bagong code"],
+  saving: ["Saving…", "Sine-save…"],
+  saveProfile: ["Save my account", "I-save ang account ko"],
   phoneNumber: [
     "Phone number (you log in with this)",
     "Numero ng telepono (ito ang gamit sa pag-log in)",
@@ -309,6 +327,22 @@ const words = {
     "Wrong phone number or password.",
     "Mali ang numero ng telepono o password.",
   ],
+  errRateLimited: [
+    "Please wait a little before trying again.",
+    "Maghintay muna nang kaunti bago subukan ulit.",
+  ],
+  errVerificationExpired: [
+    "That code request expired. Start again to get a new code.",
+    "Nag-expire ang kahilingan para sa code. Magsimula ulit para makakuha ng bagong code.",
+  ],
+  phoneUnconfigured: [
+    "Phone sign-in is not ready yet. The app owner needs to enable Phone Auth and set up SMS delivery in Supabase.",
+    "Hindi pa handa ang pag-sign in gamit ang telepono. Kailangang i-enable ng may-ari ang Phone Auth at mag-set up ng SMS sa Supabase.",
+  ],
+  errSync: [
+    "Your account is ready, but its data could not sync yet. Check your connection and try again.",
+    "Handa na ang account mo, pero hindi pa nasi-sync ang data. Tingnan ang koneksyon at subukan ulit.",
+  ],
   errNetwork: [
     "We could not reach the server. Check your internet and try again.",
     "Hindi maabot ang server. Tingnan ang internet at subukan ulit.",
@@ -318,8 +352,25 @@ const words = {
     "May nangyaring mali. Subukan ulit.",
   ],
   syncFailed: [
-    "Could not save to the server yet. Your changes are kept on this phone and will save again.",
-    "Hindi pa na-save sa server. Nasa telepono ang mga pagbabago at made-save ulit.",
+    "Could not sync yet. Your changes stay on this phone. Check your connection and try again.",
+    "Hindi pa nasi-sync. Nasa teleponong ito ang mga pagbabago. Tingnan ang koneksyon at subukan ulit.",
+  ],
+  syncConflict: [
+    "This account changed on another device. Choose which copy to keep.",
+    "May nagbago sa account na ito sa ibang device. Piliin kung aling kopya ang ititira.",
+  ],
+  useCloudCopy: [
+    "Use the other device's copy",
+    "Gamitin ang kopya mula sa ibang device",
+  ],
+  keepPhoneCopy: [
+    "Keep this phone's copy",
+    "Panatilihin ang kopya sa teleponong ito",
+  ],
+  retrySync: ["Try syncing again", "Subukang i-sync ulit"],
+  realtimeFailed: [
+    "Live updates are not connected. Your saved information is still available.",
+    "Hindi nakakonekta ang mga live update. Nariyan pa rin ang mga naka-save mong impormasyon.",
   ],
   unreachable: [
     "We could not reach the server to check your account.",

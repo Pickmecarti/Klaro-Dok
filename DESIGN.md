@@ -38,14 +38,28 @@ visual direction — read and preserve them on every subsequent build; do not
 re-derive a new direction. The first UI pass must fill these fields in as
 part of that build, not leave them as an empty template.
 
-- Product mode: `operate` | `read` | `persuade` | `experience`
-- Audience and cadence:
-- Visual world (name + the feeling it creates):
-- Palette family + neutral undertone:
-- Type treatment:
-- Composition:
-- Shape language:
-- Anti-references (defaults this app must not drift toward):
+- Product mode: operate
+- Audience and cadence: Older adults managing one patient's daily medicines, appointments, and dose reminders on a phone.
+- Visual world: Calm Clinic Companion — warm, steady, and easy to trust.
+- Palette family + neutral undertone: Deep teal on warm off-white, with a sunny yellow highlight; one light theme.
+- Type treatment: DM Sans for clear controls and DM Serif Display for calm, human headings.
+- Composition: Narrow single-column phone canvas with large bottom navigation and one clear next action.
+- Shape language: Soft, generous rounded corners and large touch targets; no dense dashboards.
+- Anti-references: Generic SaaS account portal, tiny controls, public health records, surprise cloud sync, and decorative gradients.
+
+## Patient account and cloud sync
+
+- Keep the existing phone-first form and add one focused SMS-code verification state; do not turn sign-in into a multi-step shell.
+- Explain sync failure in plain language and keep the local copy. Resolve conflicting cross-device edits by asking which copy to keep.
+- Store health records only in the signed-in patient's private row. Pill/package photos use a private bucket and per-patient paths.
+- Empty: show the existing account form or an empty patient state, not a feature dashboard.
+- Pending: keep the current form visible and label the action as waiting for verification or save.
+- Narrow: retain full-width controls and the existing 44px-plus touch targets.
+- Error/offline: keep local records, identify whether cloud sync is pending, and never imply a failed upload succeeded.
+
+### Decision log
+
+The user explicitly chose phone/password sign-in without MFA after being warned about phone-number recycling; cloud sync for patient data; private pill-photo storage; and cross-device updates. Supabase recommends MFA to reduce the risk from recycled numbers, so do not present this as strong account protection; revisit before using high-sensitivity records. Options considered: retain the bespoke phone-cookie backend (least change, but duplicates auth and uses a separate database), migrate to email links (less SMS setup but changes the established phone UX), or use Supabase phone/password with one SMS verification state (chosen to preserve the app's familiar login while using owner-scoped Supabase data). The first option was rejected because it leaves a second account system; the second was rejected because it changes the requested sign-in method. The app's current account form is the nearest shipped interaction and supplies the registration/profile fields to preserve.
 
 ## Agent-Native is structural, not visual
 

@@ -1,20 +1,33 @@
-# My App
+# Klaro, Dok!
 
-An app built with [Builder.io](https://www.builder.io) on the
-[Agent-Native](https://agent-native.com?utm_source=github&utm_medium=referral&utm_content=fusion-starter-readme) framework. Replace this paragraph with
-what the app does and who it's for.
+A senior-friendly phone app for a patient to review medicines, appointments,
+and dose reminders. Patient data syncs privately through Supabase after
+phone-authenticated sign-in; pill photos use private Supabase Storage.
 
 ## Develop locally
 
 ```bash
-cp .env.example .env
 corepack enable
 pnpm install
 pnpm dev
 ```
 
-`.env.example` sets `AUTH_DISABLED=true` as a commented-out option; uncomment it
-to skip sign-in on your own machine, never on a hosted preview or deploy.
+Copy `.env.example` to `.env.local`, then set `VITE_SUPABASE_URL` and
+`VITE_SUPABASE_PUBLISHABLE_KEY`.
+Hosted phone sign-up also needs a Supabase SMS provider configured in the
+Dashboard. Production deployments need `DATABASE_URL` and
+`BETTER_AUTH_SECRET` for the Agent-Native framework; use the Supabase session
+pooler URL for Vercel's IPv4 network. Never put a Supabase secret key in
+browser variables.
+
+This app currently uses phone/password sign-in without MFA, at the user's
+request. Supabase warns that phone numbers can be recycled and recommends MFA
+to reduce the risk of account takeover. Add MFA before using this app for
+high-sensitivity patient records.
+
+The Supabase migrations are in `supabase/migrations/`. The private patient
+state table is protected by owner-only RLS; the `todos` table is a public-read
+connection test only.
 
 ## Project layout
 

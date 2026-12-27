@@ -10,7 +10,13 @@ import {
 import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router";
 
-import { checkSession, signOut, useAccount } from "@/lib/klaro/account";
+import {
+  checkSession,
+  resolveSyncConflict,
+  retrySync,
+  signOut,
+  useAccount,
+} from "@/lib/klaro/account";
 import { locale } from "@/lib/klaro/i18n";
 import {
   at,
@@ -222,13 +228,19 @@ function LanguageButton() {
 
 function SignOutButton() {
   const { t } = useT();
+  const [busy, setBusy] = useState(false);
   return (
     <button
       type="button"
-      onClick={signOut}
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true);
+        await signOut();
+        setBusy(false);
+      }}
       className="flex min-h-12 items-center rounded-full border-2 bg-card px-4 text-lg font-bold"
     >
-      {t("signOut")}
+      {busy ? t("saving") : t("signOut")}
     </button>
   );
 }
@@ -314,13 +326,36 @@ export function Shell({ children }) {
             >
               {signedIn ? (
                 <>
-                  {account.syncFailed && (
-                    <p
+                  {account.conflict ? (
+                    <section
                       role="alert"
-                      className="rounded-2xl bg-sun p-4 text-lg font-bold text-sun-foreground"
+                      className="space-y-3 rounded-2xl bg-sun p-4 text-sun-foreground"
                     >
-                      {t("syncFailed")}
-                    </p>
+                      <p className="font-bold">{t("syncConflict")}</p>
+                      <Big onClick={() => resolveSyncConflict("cloud")}>
+                        {t("useCloudCopy")}
+                      </Big>
+                      <Big
+                        variant="secondary"
+                        onClick={() => resolveSyncConflict("phone")}
+                      >
+                        {t("keepPhoneCopy")}
+                      </Big>
+                    </section>
+                  ) : (
+                    (account.syncFailed || account.realtimeFailed) && (
+                      <div
+                        role="alert"
+                        className="space-y-3 rounded-2xl bg-sun p-4 text-lg font-bold text-sun-foreground"
+                      >
+                        {t(
+                          account.syncFailed ? "syncFailed" : "realtimeFailed",
+                        )}
+                        <Big variant="secondary" onClick={retrySync}>
+                          {t("retrySync")}
+                        </Big>
+                      </div>
+                    )
                   )}
                   {children}
                 </>
@@ -335,8 +370,12 @@ export function Shell({ children }) {
                   <Big onClick={checkSession}>{t("tryAgain")}</Big>
                 </>
               ) : account.status === "signedOut" ||
-                account.status === "signedIn" ? (
-                <AccountForm />
+                account.status === "signedIn" ||
+                account.status === "profileRequired" ||
+                account.status === "verificationRequired" ? (
+                <AccountForm
+                  profileOnly={account.status === "profileRequired"}
+                />
               ) : null}
             </main>
             {signedIn && (
