@@ -1,7 +1,7 @@
 import { IconArrowBackUp, IconCheck } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 
-import { canUndo, markTaken, todaysDoses, undoTaken } from "@/lib/klaro/store";
+import { at, canUndo, markTaken, todaysDoses, undoTaken } from "@/lib/klaro/store";
 
 import { ReadAloud } from "./ReadAloud";
 import { Confirmation } from "./Shell";
@@ -14,10 +14,12 @@ const clock = (ts) =>
   });
 
 export function DoseList({ state }) {
-  const { t, time } = useT();
+  const { t, time, lang } = useT();
   const [done, setDone] = useState(false);
   const [, tick] = useState(0);
   const doses = todaysDoses(state);
+  const missed = (d) => !d.taken && Date.now() > at(d.date, d.time) + 3_600_000;
+  const ordered = [...doses].sort((a, b) => missed(a) - missed(b));
   const undoOpen = doses.some((d) => d.taken && canUndo(d.taken));
 
   useEffect(() => {
@@ -32,8 +34,13 @@ export function DoseList({ state }) {
       {doses.length === 0 && (
         <p>{t(state.medicines.length ? "noDoses" : "noMeds")}</p>
       )}
-      {doses.map((d) => (
+      {ordered.map((d, i) => (
         <Card key={`${d.medicine.id}${d.time}`}>
+          {missed(d) && (!i || !missed(ordered[i - 1])) && (
+            <h3 className="text-xl font-bold text-destructive">
+              {lang === "fil" ? "Mga nalampasang gamot" : "Missed medicine today"}
+            </h3>
+          )}
           <p className="text-3xl font-bold text-primary">{time(d.time)}</p>
           <p className="text-xl font-bold">{d.medicine.name}</p>
           <p>{d.medicine.dosage}</p>

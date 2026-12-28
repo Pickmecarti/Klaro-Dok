@@ -1,3 +1,4 @@
+import { appPath } from "@agent-native/core/client/api-path";
 import {
   IconCalendar,
   IconCheck,
@@ -287,13 +288,11 @@ export function Shell({ children }) {
                   <p className="font-bold text-primary">{t("tagline")}</p>
                 </div>
               ) : (
-                <span
-                  aria-label="Klaro, Dok!"
-                  role="img"
-                  className="flex size-14 items-center justify-center rounded-2xl bg-primary font-display text-2xl text-primary-foreground"
-                >
-                  K✓
-                </span>
+                <img
+                  src={appPath("/icon-192.png")}
+                  alt="Klaro, Dok!"
+                  className="size-14 rounded-2xl"
+                />
               )}
               <div className="flex flex-wrap items-center gap-2">
                 <LanguageButton />

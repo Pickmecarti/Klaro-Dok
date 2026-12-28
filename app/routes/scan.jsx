@@ -21,6 +21,7 @@ import {
   update,
   useKlaro,
 } from "@/lib/klaro/store";
+import { supabase } from "@/lib/supabase.client";
 import { cn } from "@/lib/utils";
 
 export function meta() {
@@ -186,7 +187,9 @@ export default function ScanRoute() {
 
       let result;
       try {
+        const { data } = await supabase.auth.getSession();
         result = await read.mutateAsync({
+          accessToken: data.session?.access_token ?? "",
           image: photo.slice("data:image/jpeg;base64,".length),
         });
       } catch (error) {
@@ -396,41 +399,42 @@ function Review({ draft, photo, onDiscard }) {
 
       {draft.medicines.map((m) => (
         <Card key={m.id}>
-          {["name", "details", "quantity", "dosage"].map((key) => (
-            <div
-              key={key}
-              className={cn("space-y-2", m.unclear.includes(key) && flagged)}
-            >
-              <Field
-                label={t(key === "name" ? "medName" : key)}
-                value={m[key]}
-                onChange={(e) => change(m.id, { [key]: e.target.value })}
-              />
-              <Flag
-                show={m.unclear.includes(key)}
-                canAccept={
-                  key === "details" ||
-                  key === "quantity" ||
-                  m[key].trim() !== ""
-                }
-                onAccept={() => accept(m, key)}
-              />
-            </div>
-          ))}
+          <h2 className="border-b-2 pb-2 text-2xl font-bold">
+            {lang === "fil" ? "Gamot" : "Medicine"}
+          </h2>
           <div className="grid grid-cols-2 items-end gap-3">
             {[
-              ["strength", "Strength (mg)", "Lakas (mg)"],
-              ["form", "Form", "Uri (tableta, syrup)"],
-              ["frequency", "Frequency", "Gaano kadalas"],
-              ["days", "For how many days", "Ilang araw"],
-              ["instructions", "Special instructions", "Espesyal na bilin"],
-            ].map(([key, en, fil]) => (
-              <Field
+              ["name", t("medName"), true],
+              ["strength", lang === "fil" ? "Lakas (mg)" : "Strength (mg)"],
+              ["form", lang === "fil" ? "Uri (tableta, syrup)" : "Form"],
+              ["frequency", lang === "fil" ? "Gaano kadalas" : "Frequency"],
+              ["dosage", t("dosage")],
+              ["days", lang === "fil" ? "Ilang araw" : "For how many days"],
+              ["quantity", t("quantity")],
+              ["details", t("details"), true],
+              ["instructions", lang === "fil" ? "Espesyal na bilin" : "Special instructions", true],
+            ].map(([key, label, wide]) => (
+              <div
                 key={key}
-                label={lang === "fil" ? fil : en}
-                value={m[key] ?? ""}
-                onChange={(e) => change(m.id, { [key]: e.target.value })}
-              />
+                className={cn(
+                  "min-w-0 space-y-2",
+                  wide && "col-span-2",
+                  m.unclear.includes(key) && flagged,
+                )}
+              >
+                <Field
+                  label={label}
+                  value={m[key] ?? ""}
+                  onChange={(e) => change(m.id, { [key]: e.target.value })}
+                />
+                <Flag
+                  show={m.unclear.includes(key)}
+                  canAccept={
+                    key === "details" || key === "quantity" || !!m[key]?.trim()
+                  }
+                  onAccept={() => accept(m, key)}
+                />
+              </div>
             ))}
           </div>
           <fieldset

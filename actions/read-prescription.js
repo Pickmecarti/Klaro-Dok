@@ -1,6 +1,19 @@
 import { defineAction, fail } from "@agent-native/core/action";
 import { completeText } from "@agent-native/core/server";
+import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
+
+// Patients sign in with Supabase, not the framework login, so check that token here.
+async function requirePatient(token) {
+  const url = process.env.VITE_SUPABASE_URL; // guard:allow-env-credential — public app-level Supabase config used to verify patient JWT
+  const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY; // guard:allow-env-credential — public app-level Supabase config used to verify patient JWT
+  if (url && key) {
+    const supabase = createClient(url, key, { auth: { persistSession: false } });
+    const { data, error } = await supabase.auth.getUser(token);
+    if (!error && data.user) return;
+  }
+  fail("Please log in again.", { errorCode: "patient_unauthorized" });
+}
 
 const text = z.string().catch("");
 const medicine = z.object({
@@ -30,14 +43,17 @@ export default defineAction({
   description:
     "Read a prescription photo and return its details, marking unclear parts. Saves nothing.",
   schema: z.object({
+    accessToken: z.string().max(5000),
     image: z.string().max(3_000_000).describe("JPEG photo as base64"),
   }),
   outputSchema: reading,
   maxBodyBytes: 3_200_000,
   readOnly: true,
+  requiresAuth: false, // checked by requirePatient
   mcpTool: false, // the photo only comes from the scan screen
   audit: { recordInputs: false },
-  run: async ({ image }) => {
+  run: async ({ image, accessToken }) => {
+    await requirePatient(accessToken);
     const result = await completeText({
       systemPrompt: SYSTEM,
       messages: [

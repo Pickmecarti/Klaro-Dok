@@ -6,11 +6,20 @@ import { cn } from "@/lib/utils";
 import { Big, Card, inputClass, useT } from "./ui";
 
 export function EmergencyCard({ profile }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState(false);
 
   const shown = (value) => value?.trim() || t("ecNotEntered");
+
+  const extra = [
+    ["birthdate", "Birthdate", "Kaarawan", "date"],
+    ["sex", "Sex", "Kasarian"],
+    ["bloodType", "Blood type", "Uri ng dugo"],
+    ["address", "Address", "Tirahan"],
+    ["familyName", "Emergency contact", "Tatawagan"],
+    ["relationship", "Relationship", "Kaugnayan"],
+  ];
 
   const submit = (e) => {
     e.preventDefault();
@@ -18,6 +27,9 @@ export function EmergencyCard({ profile }) {
     const saved = update((s) => ({
       profile: s.profile && {
         ...s.profile,
+        ...Object.fromEntries(
+          extra.map(([k]) => [k, String(data.get(k)).trim()]),
+        ),
         allergies: String(data.get("allergies")).trim(),
         conditions: String(data.get("conditions")).trim(),
       },
@@ -43,6 +55,17 @@ export function EmergencyCard({ profile }) {
 
       {editing ? (
         <form onSubmit={submit} className="space-y-4">
+          {extra.map(([k, en, fil, type = "text"]) => (
+            <label key={k} className="block space-y-1 text-xl font-bold">
+              <span>{lang === "fil" ? fil : en}</span>
+              <input
+                name={k}
+                type={type}
+                defaultValue={profile[k] ?? ""}
+                className={cn(inputClass, "font-normal")}
+              />
+            </label>
+          ))}
           <label className="block space-y-1 text-xl font-bold">
             <span>{t("ecAllergies")}</span>
             <textarea
@@ -93,6 +116,14 @@ export function EmergencyCard({ profile }) {
               </dd>
               <dd className="text-lg">{t("ecFamilyHint")}</dd>
             </div>
+            {extra
+              .filter(([k]) => k !== "familyName")
+              .map(([k, en, fil]) => (
+                <div key={k}>
+                  <dt className="text-xl font-bold">{lang === "fil" ? fil : en}</dt>
+                  <dd className="text-2xl">{shown(profile[k])}</dd>
+                </div>
+              ))}
             <div>
               <dt className="text-xl font-bold">{t("ecAllergies")}</dt>
               <dd className="whitespace-pre-line text-2xl">

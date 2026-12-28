@@ -34,7 +34,9 @@ export default function HomeRoute() {
   const greeting = t(
     hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening",
   );
-  const next = upcomingAppointments(state)[0];
+  const upcoming = upcomingAppointments(state);
+  const next = upcoming[0];
+  const tel = state.profile.familyContact?.replace(/[^\d+]/g, "");
 
   const demoDose = () => {
     const date = dayKey();
@@ -67,25 +69,30 @@ export default function HomeRoute() {
       <Card className="border-primary bg-primary text-primary-foreground">
         <h2 className="text-xl font-bold">{t("nextAppt")}</h2>
         {next ? (
-          <>
-            <p className="text-3xl font-bold">
-              {day(next.date)}
-              <br />
-              {time(next.time)}
-            </p>
-            <p className="text-xl">{next.doctor}</p>
-            <p className="flex items-center gap-2">
-              <IconMapPin aria-hidden /> {next.location}
-            </p>
-          </>
+          upcoming.slice(0, 2).map((a) => (
+            <div key={a.id} className="rounded-2xl bg-card p-3 text-foreground">
+              <p className="text-xl font-bold">
+                {day(a.date)} · {time(a.time)}
+              </p>
+              <p>{a.doctor}</p>
+              <p className="flex items-center gap-2">
+                <IconMapPin aria-hidden /> {a.location}
+              </p>
+            </div>
+          ))
         ) : (
           <p>{t("noAppt")}</p>
         )}
       </Card>
 
-      <EmergencyCard profile={state.profile} />
-
       <DoseList state={state} />
+
+      <EmergencyCard profile={state.profile} />
+      {tel && (
+        <a href={`tel:${tel}`} className={buttonClass("secondary")}>
+          {t("callFamily")}
+        </a>
+      )}
 
       <FamilySettings profile={state.profile} />
 
