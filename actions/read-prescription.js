@@ -39,6 +39,27 @@ Reply with JSON only:
 {"isPrescription":boolean,"patientName":string,"date":string,"unclear":["patientName"|"date"],"medicines":[{"name":string,"details":string,"quantity":string,"dosage":string,"times":["HH:MM"],"unclear":["name"|"details"|"quantity"|"dosage"|"times"]}]}
 "details" is strength and instructions, "dosage" is how much per intake. "times" are 24-hour reminder times suggested only from a clearly written frequency (once daily 08:00; twice 08:00,20:00; three times 08:00,14:00,20:00; bedtime 21:00). Otherwise leave "times" empty and mark it unclear.`;
 
+// Resolve deploy-level vision engine when no framework org session exists.
+function resolveReaderEngine() {
+  const configured = process.env.AGENT_ENGINE?.trim(); // guard:allow-env-credential — app-level AI engine selector for patient prescription reading
+  const openaiKey = process.env.OPENAI_API_KEY?.trim(); // guard:allow-env-credential — app-level OpenAI key for patient prescription reading
+  const anthropicKey = process.env.ANTHROPIC_API_KEY?.trim(); // guard:allow-env-credential — app-level Anthropic key for patient prescription reading
+  const googleKey =
+    process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim() || // guard:allow-env-credential — app-level Gemini key for patient prescription reading
+    process.env.GEMINI_API_KEY?.trim(); // guard:allow-env-credential — app-level Gemini key for patient prescription reading
+
+  if (configured === "ai-sdk:openai" || (!configured && openaiKey && !anthropicKey)) {
+    return openaiKey ? { engine: "ai-sdk:openai", apiKey: openaiKey } : {};
+  }
+  if (configured === "ai-sdk:google" || (!configured && googleKey && !anthropicKey)) {
+    return googleKey ? { engine: "ai-sdk:google", apiKey: googleKey } : {};
+  }
+  if (anthropicKey) {
+    return { engine: configured || "anthropic", apiKey: anthropicKey };
+  }
+  return configured ? { engine: configured } : {};
+}
+
 export default defineAction({
   description:
     "Read a prescription photo and return its details, marking unclear parts. Saves nothing.",
@@ -55,6 +76,7 @@ export default defineAction({
   run: async ({ image, accessToken }) => {
     await requirePatient(accessToken);
     const result = await completeText({
+      ...resolveReaderEngine(),
       systemPrompt: SYSTEM,
       messages: [
         {
