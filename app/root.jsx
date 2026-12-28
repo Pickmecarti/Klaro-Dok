@@ -4,6 +4,7 @@ import { createAgentNativeQueryClient } from "@agent-native/core/client/create-q
 import { getThemeInitScript } from "@agent-native/core/client/theme";
 import { useDbSync } from "@agent-native/core/client/use-db-sync";
 import { AppProviders } from "@agent-native/toolkit/app/providers";
+import { ClientOnly } from "@agent-native/toolkit/app/shared/ClientOnly";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
@@ -83,7 +84,9 @@ export default function Root() {
         isPublicPath
         i18n={{ catalog: i18nCatalog }}
       >
-        <DbSyncSetup />
+        <ClientOnly>
+          <DbSyncSetup />
+        </ClientOnly>
         <AppLayout>
           <Outlet />
         </AppLayout>

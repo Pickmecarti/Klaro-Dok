@@ -259,6 +259,8 @@ export function Shell({ children }) {
   const { pathname } = useLocation();
   const account = useAccount();
   const signedIn = account.status === "signedIn" && !!state?.profile;
+  const demo = account.status === "signedOut" && pathname !== "/account";
+  const showApp = signedIn || demo;
   useEffect(() => {
     void checkSession();
   }, []);
@@ -280,7 +282,7 @@ export function Shell({ children }) {
         ) : (
           <>
             <header className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
-              {!signedIn ? (
+              {!showApp ? (
                 <div>
                   <p className="font-display text-4xl text-primary">
                     Klaro, Dok!
@@ -299,7 +301,7 @@ export function Shell({ children }) {
                 {signedIn && <SignOutButton />}
               </div>
             </header>
-            {signedIn && pathname === "/" && (
+            {showApp && pathname === "/" && (
               <div className="px-5 pb-3">
                 <h1 className="font-display text-3xl text-primary">
                   {t(
@@ -323,9 +325,9 @@ export function Shell({ children }) {
               key={dayKey()}
               className="flex-1 space-y-5 overflow-y-auto px-5 pb-8"
             >
-              {signedIn ? (
+              {showApp ? (
                 <>
-                  {account.conflict ? (
+                  {signedIn && account.conflict ? (
                     <section
                       role="alert"
                       className="space-y-3 rounded-2xl bg-sun p-4 text-sun-foreground"
@@ -342,6 +344,7 @@ export function Shell({ children }) {
                       </Big>
                     </section>
                   ) : (
+                    signedIn &&
                     (account.syncFailed || account.realtimeFailed) && (
                       <div
                         role="alert"
@@ -358,6 +361,8 @@ export function Shell({ children }) {
                   )}
                   {children}
                 </>
+              ) : pathname === "/account" ? (
+                children
               ) : account.status === "unavailable" ? (
                 <>
                   <p
@@ -377,7 +382,7 @@ export function Shell({ children }) {
                 />
               ) : null}
             </main>
-            {signedIn && (
+            {showApp && (
               <nav className="grid grid-cols-4 gap-1 border-t-2 bg-card p-1">
                 {tabs.map(({ to, word, icon: Icon }) => (
                   <NavLink
@@ -397,7 +402,7 @@ export function Shell({ children }) {
                 ))}
               </nav>
             )}
-            {signedIn && <Reminder state={state} />}
+            {showApp && <Reminder state={state} />}
           </>
         )}
       </div>

@@ -2,6 +2,7 @@ import { IconCamera, IconPhoto, IconTrash } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 
 import { removePillPhoto, savePillPhoto } from "@/lib/klaro/account";
+import { isDemoMode } from "@/lib/klaro/store";
 import { supabase } from "@/lib/supabase.client";
 import { cn } from "@/lib/utils";
 
@@ -79,6 +80,7 @@ export function PillPhoto({ photo }) {
 
 export function PillPhotoEditor({ medicine }) {
   const { t } = useT();
+  const demo = isDemoMode();
   const [pending, setPending] = useState(null);
   const [problem, setProblem] = useState(null);
   const [removing, setRemoving] = useState(false);
@@ -123,6 +125,15 @@ export function PillPhotoEditor({ medicine }) {
       {t(problem)}
     </p>
   );
+
+  if (demo) {
+    return (
+      <div className="space-y-3">
+        <PillPhoto photo={medicine.pillPhoto} />
+        <p className="text-base">{t("demoPhotoHelp")}</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-3">

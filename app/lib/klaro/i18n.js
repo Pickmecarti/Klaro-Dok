@@ -57,6 +57,19 @@ const words = {
     "Demo lang. Walang totoong text na ipinapadala.",
   ],
   demo: ["Demo tools", "Pang-demo"],
+  demoBanner: [
+    "Demo with fictional sample data. Changes stay on this device and never touch a patient account.",
+    "Demo ito na may kathang-isip na datos. Nananatili sa device na ito ang mga pagbabago at hindi napupunta sa account ng pasyente.",
+  ],
+  demoScanHelp: [
+    "Photo reading is available to signed-in patients. In this demo, use the sample prescription instead.",
+    "Magagamit ng mga naka-sign in na pasyente ang pagbasa ng litrato. Gamitin muna ang halimbawang reseta sa demo na ito.",
+  ],
+  demoPhotoHelp: [
+    "Pill photos are not saved in the public demo.",
+    "Hindi sine-save ang mga litrato ng gamot sa pampublikong demo.",
+  ],
+  patientAccount: ["Patient sign-in", "Pag-sign in ng pasyente"],
   demoDose: ["Show a medicine reminder", "Ipakita ang paalala sa gamot"],
   demoAppt: ["Show a check-up reminder", "Ipakita ang paalala sa check-up"],
   demoReset: [

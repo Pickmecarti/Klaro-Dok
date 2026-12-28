@@ -23,13 +23,21 @@ the clinic knowing what to take and when.
 
 ## How the demo works
 
-1. **Scan** — Take a prescription photo or load the sample.
-2. **Review** — Check the extracted medicine details and correct anything
+1. **Open the dashboard** — The home page opens without sign-in and uses a
+   fictional sample patient. Demo changes stay in a separate local browser
+   store and never sync to a patient account.
+2. **Scan** — Try the sample prescription in the public demo. Real camera and
+   upload reading is available after signing in to a patient account.
+3. **Review** — Check the extracted medicine details and correct anything
    unclear.
-3. **Confirm** — Review the medicine with a doctor before saving it to the
+4. **Confirm** — Review the medicine with a doctor before saving it to the
    tracker.
-4. **Remember** — See and hear dose details, mark a dose as taken, and review
+5. **Remember** — See and hear dose details, mark a dose as taken, and review
    check-ups.
+
+Patient sign-in and registration remain available at `/account` for private
+patient records and live prescription reading. The public demo does not expose
+or modify those records.
 
 ## Prototype scope and safety
 
@@ -42,6 +50,9 @@ professional before following them.
 - The sample prescription and family message are simulated; no real family
   message is sent.
 - Prescription scan images are not retained.
+- Prescription text reading uses Google's Gemini 2.5 Flash vision model.
+  The image is sent to Google's online API for processing; the app does not
+  retain the scan.
 - Patient records sync to the signed-in patient's private Supabase account;
   pill photos are stored in a private bucket.
 - Phone sign-in currently has no MFA. Phone numbers can be recycled, which
@@ -57,9 +68,19 @@ and time, and where do they need help?
 - React, React Router, JavaScript/JSX, Vite, and Tailwind CSS
 - Agent-Native Framework
 - Supabase Phone Auth, PostgreSQL with Row-Level Security, Storage, and Realtime
-- Drizzle ORM and AI SDK
+- Drizzle ORM and the Vercel AI SDK with Google Gemini vision
 - TypeScript tooling is included for checks, though the app source is currently
   JavaScript/JSX
+
+## Internet and AI service costs
+
+Klaro, Dok! is an online app. It needs an internet connection for live
+prescription reading and for signed-in patient data sync. Configure
+`GOOGLE_GENERATIVE_AI_API_KEY` on the server to enable Gemini reading; do not
+put it in a `VITE_` variable or browser code. Google may provide free API
+quotas, but availability and limits can change. If usage exceeds a free quota,
+the provider may require billing or a paid plan. Supabase hosting, SMS
+verification, and storage may also have separate plan or usage costs.
 
 ## Project layout
 
@@ -126,6 +147,10 @@ Phone sign-up also needs Phone Auth enabled in the Supabase Dashboard. For a
 no-SMS demo, configure a fixed test phone number and code in Supabase Auth and
 use that exact number in the app. For real phone numbers, configure an SMS
 provider in Supabase. Never add provider credentials to this repository.
+
+To enable live prescription photo reading, set `GOOGLE_GENERATIVE_AI_API_KEY`
+in the server environment. The reader explicitly uses Gemini 2.5 Flash; the
+`AGENT_ENGINE` selection for other app features does not change this reader.
 
 ### Apply the database migrations
 

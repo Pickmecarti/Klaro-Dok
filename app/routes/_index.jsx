@@ -11,6 +11,8 @@ import { signOut } from "@/lib/klaro/account";
 import {
   dayKey,
   doseKey,
+  isDemoMode,
+  resetDemoState,
   showReminder,
   update,
   upcomingAppointments,
@@ -28,6 +30,7 @@ export default function HomeRoute() {
   const state = useKlaro();
   const { t, lang, day, time } = useT();
   const [erasing, setErasing] = useState(false);
+  const [resetFailed, setResetFailed] = useState(false);
   if (!state?.profile) return null;
 
   const hour = new Date().getHours();
@@ -54,6 +57,11 @@ export default function HomeRoute() {
 
   return (
     <>
+      {isDemoMode() && (
+        <Card className="border-sun bg-sun text-sun-foreground">
+          <p className="font-bold">{t("demoBanner")}</p>
+        </Card>
+      )}
       {state.draft ? (
         <Card className="border-sun bg-sun text-sun-foreground">
           <p className="text-2xl font-bold">
@@ -125,7 +133,13 @@ export default function HomeRoute() {
             {state.fastDemo ? t("fastOn") : t("fastOff")}
           </Big>
           <p className="text-base">{t("fastHelp")}</p>
-          <Big variant="quiet" onClick={() => setErasing(true)}>
+          <Big
+            variant="quiet"
+            onClick={() => {
+              setResetFailed(false);
+              setErasing(true);
+            }}
+          >
             {t("demoReset")}
           </Big>
         </div>
@@ -134,8 +148,20 @@ export default function HomeRoute() {
       {erasing && (
         <Modal>
           <p className="text-2xl font-bold">{t("demoResetAsk")}</p>
+          {resetFailed && (
+            <p role="alert" className="font-bold text-destructive">
+              {t("saveFail")}
+            </p>
+          )}
           <Big onClick={() => setErasing(false)}>{t("cancel")}</Big>
-          <Big variant="secondary" onClick={signOut}>
+          <Big
+            variant="secondary"
+            onClick={async () => {
+              const saved = isDemoMode() ? resetDemoState() : await signOut();
+              if (!saved) setResetFailed(true);
+              else setErasing(false);
+            }}
+          >
             {t("erase")}
           </Big>
         </Modal>

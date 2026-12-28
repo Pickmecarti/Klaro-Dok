@@ -1,7 +1,7 @@
 import { useActionMutation } from "@agent-native/core/client/hooks";
 import { IconCamera, IconPhoto, IconPlus } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import { Confirmation } from "@/components/klaro/Shell";
 import {
@@ -17,6 +17,7 @@ import {
 import {
   confirmByDoctor,
   isDraftComplete,
+  isDemoMode,
   newId,
   update,
   useKlaro,
@@ -260,25 +261,38 @@ export default function ScanRoute() {
             {t(problem)}
           </p>
         )}
-        <label className={cn(buttonClass(), fileButton, "min-h-32 flex-col")}>
-          <IconCamera size={48} aria-hidden /> {t("takePhoto")}
-          <input
-            type="file"
-            accept="image/*"
-            capture="environment"
-            onChange={onPhoto}
-            className="sr-only"
-          />
-        </label>
-        <label className={cn(buttonClass("secondary"), fileButton)}>
-          <IconPhoto aria-hidden /> {t("uploadPhoto")}
-          <input
-            type="file"
-            accept="image/*"
-            onChange={onPhoto}
-            className="sr-only"
-          />
-        </label>
+        {isDemoMode() ? (
+          <p className="rounded-2xl bg-secondary p-4 text-xl">
+            {t("demoScanHelp")}{" "}
+            <Link className="underline" to="/account">
+              {t("patientAccount")}
+            </Link>
+          </p>
+        ) : (
+          <>
+            <label
+              className={cn(buttonClass(), fileButton, "min-h-32 flex-col")}
+            >
+              <IconCamera size={48} aria-hidden /> {t("takePhoto")}
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={onPhoto}
+                className="sr-only"
+              />
+            </label>
+            <label className={cn(buttonClass("secondary"), fileButton)}>
+              <IconPhoto aria-hidden /> {t("uploadPhoto")}
+              <input
+                type="file"
+                accept="image/*"
+                onChange={onPhoto}
+                className="sr-only"
+              />
+            </label>
+          </>
+        )}
         <Big
           variant="quiet"
           onClick={() => {
@@ -412,7 +426,11 @@ function Review({ draft, photo, onDiscard }) {
               ["days", lang === "fil" ? "Ilang araw" : "For how many days"],
               ["quantity", t("quantity")],
               ["details", t("details"), true],
-              ["instructions", lang === "fil" ? "Espesyal na bilin" : "Special instructions", true],
+              [
+                "instructions",
+                lang === "fil" ? "Espesyal na bilin" : "Special instructions",
+                true,
+              ],
             ].map(([key, label, wide]) => (
               <div
                 key={key}

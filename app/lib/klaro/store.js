@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
-const KEY = "klaro-dok:v1";
+const PATIENT_KEY = "klaro-dok:v1";
+const DEMO_KEY = "klaro-dok:demo:v1";
 const empty = {
   lang: "en",
   profile: null,
@@ -16,14 +17,83 @@ const empty = {
 };
 
 let state = null;
+let demoMode = false;
 const listeners = new Set();
+
+export function createEmptyState() {
+  return {
+    ...empty,
+    appointments: [],
+    medicines: [],
+    taken: {},
+    reminded: {},
+    followUps: {},
+  };
+}
+
+function storageKey() {
+  return demoMode ? DEMO_KEY : PATIENT_KEY;
+}
+
+function demoState() {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  return {
+    ...empty,
+    profile: {
+      name: "Nena Santos",
+      familyName: "Mia",
+      familyContact: "",
+      familyAlert: false,
+      allergies: "None listed (sample)",
+      conditions: "High blood pressure (sample)",
+    },
+    appointments: [
+      {
+        id: "demo-appointment",
+        doctor: "Dr. Reyes",
+        location: "Sample Clinic",
+        date: dayKey(tomorrow),
+        time: "09:30",
+      },
+    ],
+    medicines: [
+      {
+        id: "demo-amlodipine",
+        name: "Amlodipine 5 mg",
+        details: "Tablet, for blood pressure",
+        quantity: "30 tablets",
+        dosage: "1 tablet",
+        times: ["08:00"],
+        prescriptionDate: dayKey(),
+        confirmedAt: Date.now() - 24 * 60 * 60 * 1000,
+      },
+    ],
+  };
+}
+
+export function setDemoMode(enabled) {
+  if (demoMode === enabled) return;
+  demoMode = enabled;
+  state = null;
+  listeners.forEach((listener) => listener());
+}
+
+export function isDemoMode() {
+  return demoMode;
+}
 
 export function load() {
   if (!state) {
     try {
-      state = { ...empty, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+      const saved = localStorage.getItem(storageKey());
+      state = saved
+        ? { ...empty, ...JSON.parse(saved) }
+        : demoMode
+          ? demoState()
+          : { ...empty };
     } catch {
-      state = empty;
+      state = demoMode ? demoState() : { ...empty };
     }
   }
   return state;
@@ -39,7 +109,7 @@ export function update(change) {
   state = { ...load(), ...change(load()) };
   let saved = true;
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    localStorage.setItem(storageKey(), JSON.stringify(state));
   } catch {
     saved = false;
   }
@@ -52,7 +122,7 @@ export function update(change) {
 export function replaceState(next) {
   state = next;
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    localStorage.setItem(storageKey(), JSON.stringify(state));
   } catch {
     // The account copy is still the source of truth; the phone copy is only a cache.
   }
@@ -62,11 +132,24 @@ export function replaceState(next) {
 export function clearLocal() {
   state = empty;
   try {
-    localStorage.removeItem(KEY);
+    localStorage.removeItem(storageKey());
   } catch {
     // Nothing to clear when the phone blocks storage.
   }
   listeners.forEach((l) => l());
+}
+
+export function resetDemoState() {
+  if (!demoMode) return false;
+  state = demoState();
+  let saved = true;
+  try {
+    localStorage.setItem(DEMO_KEY, JSON.stringify(state));
+  } catch {
+    saved = false;
+  }
+  listeners.forEach((listener) => listener());
+  return saved;
 }
 
 /** null until the browser has loaded the saved data. */

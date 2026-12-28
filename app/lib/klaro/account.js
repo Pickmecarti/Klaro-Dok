@@ -4,8 +4,10 @@ import { supabase } from "../supabase.client";
 import { authErrorCode } from "./auth-errors";
 import {
   clearLocal,
+  createEmptyState,
   load,
   replaceState,
+  setDemoMode,
   setPillPhoto,
   setChangeListener,
 } from "./store";
@@ -144,6 +146,7 @@ async function uploadEmbeddedPhotos(userId, state) {
 }
 
 async function createPatientState(user, initialState) {
+  setDemoMode(false);
   activeUser = user;
   setCacheOwner(user.id);
   const { state, uploaded } = await uploadEmbeddedPhotos(user.id, initialState);
@@ -176,6 +179,7 @@ async function createPatientState(user, initialState) {
 }
 
 async function applyRemoteState(userId, remote) {
+  setDemoMode(false);
   setCacheOwner(userId);
   replaceState(remote.state);
   revision = Number(remote.revision);
@@ -354,6 +358,7 @@ export async function checkSession() {
         syncedVersion = 0;
         clearLocal();
         clearCacheOwner();
+        setDemoMode(true);
         setView({
           status: "signedOut",
           syncFailed: false,
@@ -382,6 +387,7 @@ export async function checkSession() {
       clearLocal();
       clearCacheOwner();
     }
+    setDemoMode(true);
     setView({
       status: "signedOut",
       syncFailed: false,
@@ -391,6 +397,7 @@ export async function checkSession() {
     return;
   }
 
+  setDemoMode(false);
   activeUser = user;
   try {
     const remote = await fetchPatientState(user.id);
@@ -436,13 +443,20 @@ export async function register(phone, password, profile) {
   if (!normalizedPhone) return "phone_invalid";
   if (password.length < MIN_PASSWORD_LENGTH) return "password_short";
 
-  const next = { ...load(), profile };
+  const next = {
+    ...createEmptyState(),
+    lang: load().lang,
+    profile,
+  };
   const { data, error } = await supabase.auth.signUp({
     phone: normalizedPhone,
     password,
   });
   if (error) return authErrorCode(error);
-  if (Array.isArray(data.user?.identities) && data.user.identities.length === 0) {
+  if (
+    Array.isArray(data.user?.identities) &&
+    data.user.identities.length === 0
+  ) {
     return "phone_taken";
   }
 
@@ -532,8 +546,10 @@ export async function signOut() {
   revision = 0;
   dirtyVersion = 0;
   syncedVersion = 0;
+  setDemoMode(false);
   clearLocal();
   clearCacheOwner();
+  setDemoMode(true);
   setView({
     status: "signedOut",
     syncFailed: false,

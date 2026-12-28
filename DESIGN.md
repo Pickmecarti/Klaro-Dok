@@ -57,9 +57,19 @@ part of that build, not leave them as an empty template.
 - Narrow: retain full-width controls and the existing 44px-plus touch targets.
 - Error/offline: keep local records, identify whether cloud sync is pending, and never imply a failed upload succeeded.
 
+## Public demo
+
+- Route map: `/` opens the sample dashboard; `/account` keeps patient sign-in and registration; the existing medicine, appointment, and scan routes show either the demo state or the signed-in patient's state.
+- The demo uses fictional sample records in its own local-storage key. It never reads, writes, or syncs patient account state.
+- Demo users can explore local appointment and reminder interactions and the sample prescription review. Real prescription photo reading and pill-photo storage require patient sign-in.
+- Empty and reset: restore the sample data; pending/error: show the existing inline feedback; offline: keep local demo changes on this device only.
+- Narrow screens retain the existing phone-sized, single-column layout and bottom navigation.
+
 ### Decision log
 
 The user explicitly chose phone/password sign-in without MFA after being warned about phone-number recycling; cloud sync for patient data; private pill-photo storage; and cross-device updates. Supabase recommends MFA to reduce the risk from recycled numbers, so do not present this as strong account protection; revisit before using high-sensitivity records. Options considered: retain the bespoke phone-cookie backend (least change, but duplicates auth and uses a separate database), migrate to email links (less SMS setup but changes the established phone UX), or use Supabase phone/password with one SMS verification state (chosen to preserve the app's familiar login while using owner-scoped Supabase data). The first option was rejected because it leaves a second account system; the second was rejected because it changes the requested sign-in method. The app's current account form is the nearest shipped interaction and supplies the registration/profile fields to preserve.
+
+For demos, the user chose direct access to a sample dashboard without exposing real patient records. The public demo is deliberately isolated from patient state; real prescription photo reading remains behind patient sign-in to avoid exposing a billable AI endpoint to anonymous traffic.
 
 ## Agent-Native is structural, not visual
 
