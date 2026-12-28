@@ -43,19 +43,30 @@ Reply with JSON only:
 
 export default defineAction({
   description:
-    "Read a prescription photo and return its details, marking unclear parts. Saves nothing.",
+    "Read a prescription photo and return its details, marking unclear parts, without saving the photo or prescription data.",
   schema: z.object({
-    accessToken: z.string().max(5000),
+    accessToken: z.string().max(5000).default(""),
+    demo: z
+      .boolean()
+      .default(false)
+      .describe(
+        "Use public demo scanning; limited to 3 scans per network address per hour",
+      ),
     image: z.string().max(3_000_000).describe("JPEG photo as base64"),
   }),
   outputSchema: reading,
   maxBodyBytes: 3_200_000,
-  readOnly: true,
   requiresAuth: false, // checked by requirePatient
   mcpTool: false, // the photo only comes from the scan screen
   audit: { recordInputs: false },
-  run: async ({ image, accessToken }) => {
-    await requirePatient(accessToken);
+  run: async ({ image, accessToken, demo }, context) => {
+    if (demo) {
+      const { assertDemoScanQuota } =
+        await import("./_demo-scan-rate-limit.js");
+      await assertDemoScanQuota(context.requestHeaders);
+    } else {
+      await requirePatient(accessToken);
+    }
     const result = await completeText({
       engine: "ai-sdk:google",
       model: "gemini-2.5-flash",

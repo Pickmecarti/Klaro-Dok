@@ -57,7 +57,7 @@ Patient-only, senior-friendly phone web app; English and Tagalog (`app/lib/klaro
 - Never expose patient records through agent actions or public reads. The public `todos` table is an isolated connection test, not patient data.
 - A medicine enters the tracker only through `confirmByDoctor()`, after patient review.
 - Unclear prescription text is flagged, never guessed (`actions/read-prescription.ts`).
-- Live prescription reading requires a signed-in patient and uses Google Gemini 2.5 Flash through `completeText()`; configure `GOOGLE_GENERATIVE_AI_API_KEY` server-side. The scan is sent to Google's API for processing and is not retained by this app.
+- Prescription reading uses Google Gemini 2.5 Flash through `completeText()`; configure `GOOGLE_GENERATIVE_AI_API_KEY` server-side. Public demo scans are capped at 3 per network address and 20 total per hour, enforced in SQL; `BETTER_AUTH_SECRET` is required to hash visitor identifiers. The image is sent to Google's API for processing and is not retained by this app. Demo results stay in the demo's separate local store; authenticated scans still require a valid Supabase patient token.
 - Reminders work only while the app is open; the family message is a labeled demo.
 - Look: deep teal, off-white, yellow highlight, DM Sans and DM Serif Display, one light theme.
 

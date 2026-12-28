@@ -26,8 +26,9 @@ the clinic knowing what to take and when.
 1. **Open the dashboard** — The home page opens without sign-in and uses a
    fictional sample patient. Demo changes stay in a separate local browser
    store and never sync to a patient account.
-2. **Scan** — Try the sample prescription in the public demo. Real camera and
-   upload reading is available after signing in to a patient account.
+2. **Scan** — Use the camera or upload a prescription photo in the public demo.
+   Demo scans are limited to 3 per network address per hour. The photo is sent
+   to Google's Gemini service for reading and is not retained by Klaro, Dok!.
 3. **Review** — Check the extracted medicine details and correct anything
    unclear.
 4. **Confirm** — Review the medicine with a doctor before saving it to the
@@ -36,8 +37,8 @@ the clinic knowing what to take and when.
    check-ups.
 
 Patient sign-in and registration remain available at `/account` for private
-patient records and live prescription reading. The public demo does not expose
-or modify those records.
+patient records. The public demo can read scans too, but never exposes or
+modifies those patient records.
 
 ## Prototype scope and safety
 
@@ -149,14 +150,29 @@ use that exact number in the app. For real phone numbers, configure an SMS
 provider in Supabase. Never add provider credentials to this repository.
 
 To enable live prescription photo reading, set `GOOGLE_GENERATIVE_AI_API_KEY`
-in the server environment. The reader explicitly uses Gemini 2.5 Flash; the
-`AGENT_ENGINE` selection for other app features does not change this reader.
+and `BETTER_AUTH_SECRET` in the server environment. `BETTER_AUTH_SECRET` is
+used to create a private network-address identifier for the scan limit; raw IP
+addresses are not stored. Demo scans are limited to 3 per network address and
+20 across the app per hour. Limits reset at the start of each hour. The reader
+explicitly uses Gemini 2.5 Flash; the `AGENT_ENGINE` selection for other app
+features does not change this reader. Provider quotas and billing requirements
+can change.
 
 ### Apply the database migrations
 
-Use a Supabase project that you own for development or a demo. Review the
+The app's Agent-Native database is separate from Supabase. Apply its Drizzle
+migrations locally with:
+
+```bash
+pnpm db:migrate
+```
+
+Production deployment must apply these migrations against its configured
+`DATABASE_URL` (the `pnpm migrate:production` script does this).
+
+Patient data and Supabase Auth use the separate Supabase project. Review the
 files in `supabase/migrations/` first. The following commands link the CLI to
-that project and apply the migrations there:
+that project and apply those migrations there:
 
 ```bash
 pnpm exec supabase login

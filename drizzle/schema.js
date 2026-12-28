@@ -1,4 +1,11 @@
-import { bigint, pgTable, text } from "drizzle-orm/pg-core";
+import {
+  bigint,
+  index,
+  integer,
+  pgTable,
+  primaryKey,
+  text,
+} from "drizzle-orm/pg-core";
 
 export const klaroAccounts = pgTable("klaro_accounts", {
   id: text("id").primaryKey(),
@@ -22,3 +29,16 @@ export const klaroData = pgTable("klaro_data", {
   state: text("state").notNull(),
   updatedAt: bigint("updated_at", { mode: "number" }).notNull(),
 });
+
+export const klaroDemoScanLimits = pgTable(
+  "klaro_demo_scan_limits",
+  {
+    bucket: text("bucket").notNull(),
+    windowStartedAt: bigint("window_started_at", { mode: "number" }).notNull(),
+    count: integer("count").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.bucket, table.windowStartedAt] }),
+    index("klaro_demo_scan_limits_window_idx").on(table.windowStartedAt),
+  ],
+);

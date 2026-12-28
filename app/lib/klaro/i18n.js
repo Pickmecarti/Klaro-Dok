@@ -62,8 +62,16 @@ const words = {
     "Demo ito na may kathang-isip na datos. Nananatili sa device na ito ang mga pagbabago at hindi napupunta sa account ng pasyente.",
   ],
   demoScanHelp: [
-    "Photo reading is available to signed-in patients. In this demo, use the sample prescription instead.",
-    "Magagamit ng mga naka-sign in na pasyente ang pagbasa ng litrato. Gamitin muna ang halimbawang reseta sa demo na ito.",
+    "Demo scans are sent to Google for reading and are not kept by Klaro, Dok!. Limits are 3 per network address and 20 for the whole demo each hour, resetting at the start of the hour.",
+    "Ipinapadala sa Google ang mga demo scan para basahin at hindi iniingatan ng Klaro, Dok!. Hanggang 3 scan bawat network address at 20 para sa buong demo kada oras; nagre-reset ang limit sa umpisa ng oras.",
+  ],
+  demoScanLimit: [
+    "The demo scan limit has been reached. Please try again later.",
+    "Naabot na ang limitasyon ng demo scan. Subukan ulit mamaya.",
+  ],
+  demoScanUnavailable: [
+    "Demo scanning is not configured. The app owner needs to set up its server-side AI key and rate-limit secret.",
+    "Hindi pa naka-configure ang demo scan. Kailangang ayusin ng may-ari ng app ang AI key at rate-limit secret sa server.",
   ],
   demoPhotoHelp: [
     "Pill photos are not saved in the public demo.",

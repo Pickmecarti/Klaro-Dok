@@ -1,7 +1,7 @@
 import { useActionMutation } from "@agent-native/core/client/hooks";
 import { IconCamera, IconPhoto, IconPlus } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 
 import { Confirmation } from "@/components/klaro/Shell";
 import {
@@ -191,13 +191,18 @@ export default function ScanRoute() {
         const { data } = await supabase.auth.getSession();
         result = await read.mutateAsync({
           accessToken: data.session?.access_token ?? "",
+          demo: isDemoMode(),
           image: photo.slice("data:image/jpeg;base64,".length),
         });
       } catch (error) {
         setProblem(
           error?.errorCode === "prescription_unreadable"
             ? "readFail"
-            : "readerUnavailable",
+            : error?.errorCode === "demo_scan_rate_limited"
+              ? "demoScanLimit"
+              : error?.errorCode === "demo_scan_unavailable"
+                ? "demoScanUnavailable"
+                : "readerUnavailable",
         );
         return;
       }
@@ -261,37 +266,29 @@ export default function ScanRoute() {
             {t(problem)}
           </p>
         )}
-        {isDemoMode() ? (
+        <label className={cn(buttonClass(), fileButton, "min-h-32 flex-col")}>
+          <IconCamera size={48} aria-hidden /> {t("takePhoto")}
+          <input
+            type="file"
+            accept="image/*"
+            capture="environment"
+            onChange={onPhoto}
+            className="sr-only"
+          />
+        </label>
+        <label className={cn(buttonClass("secondary"), fileButton)}>
+          <IconPhoto aria-hidden /> {t("uploadPhoto")}
+          <input
+            type="file"
+            accept="image/*"
+            onChange={onPhoto}
+            className="sr-only"
+          />
+        </label>
+        {isDemoMode() && (
           <p className="rounded-2xl bg-secondary p-4 text-xl">
-            {t("demoScanHelp")}{" "}
-            <Link className="underline" to="/account">
-              {t("patientAccount")}
-            </Link>
+            {t("demoScanHelp")}
           </p>
-        ) : (
-          <>
-            <label
-              className={cn(buttonClass(), fileButton, "min-h-32 flex-col")}
-            >
-              <IconCamera size={48} aria-hidden /> {t("takePhoto")}
-              <input
-                type="file"
-                accept="image/*"
-                capture="environment"
-                onChange={onPhoto}
-                className="sr-only"
-              />
-            </label>
-            <label className={cn(buttonClass("secondary"), fileButton)}>
-              <IconPhoto aria-hidden /> {t("uploadPhoto")}
-              <input
-                type="file"
-                accept="image/*"
-                onChange={onPhoto}
-                className="sr-only"
-              />
-            </label>
-          </>
         )}
         <Big
           variant="quiet"
