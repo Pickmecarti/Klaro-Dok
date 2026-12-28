@@ -1,6 +1,6 @@
 import { useActionMutation } from "@agent-native/core/client/hooks";
 import { IconCamera, IconPhoto, IconPlus } from "@tabler/icons-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 
 import { Confirmation } from "@/components/klaro/Shell";
@@ -27,14 +27,79 @@ export function meta() {
   return [{ title: "Klaro, Dok! · Scan" }];
 }
 
-async function shrink(file) {
-  const image = await createImageBitmap(file);
-  const scale = Math.min(1, 1400 / Math.max(image.width, image.height));
+const MAX_IMAGE_BASE64_CHARS = 2_900_000;
+
+function photoError(code) {
+  return new Error(code);
+}
+
+async function openPhoto(file) {
+  if (typeof createImageBitmap === "function") {
+    try {
+      const bitmap = await createImageBitmap(file);
+      return { image: bitmap, dispose: () => bitmap.close() };
+    } catch {
+      // Fall back to the browser's image element decoder for mobile formats.
+    }
+  }
+
+  const url = URL.createObjectURL(file);
+  const image = new Image();
+  try {
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = () => reject(photoError("photo_decode_failed"));
+      image.src = url;
+    });
+    return { image, dispose: () => URL.revokeObjectURL(url) };
+  } catch {
+    URL.revokeObjectURL(url);
+    throw photoError("photo_decode_failed");
+  }
+}
+
+function renderJpeg(image, maxDimension, quality) {
+  const scale = Math.min(1, maxDimension / Math.max(image.width, image.height));
+  const width = Math.max(1, Math.round(image.width * scale));
+  const height = Math.max(1, Math.round(image.height * scale));
   const canvas = document.createElement("canvas");
-  canvas.width = image.width * scale;
-  canvas.height = image.height * scale;
-  canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL("image/jpeg", 0.8);
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d", { alpha: false });
+  if (!context) throw photoError("photo_prepare_failed");
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, width, height);
+  context.drawImage(image, 0, 0, width, height);
+  const photo = canvas.toDataURL("image/jpeg", quality);
+  if (!photo.startsWith("data:image/jpeg;base64,")) {
+    throw photoError("photo_prepare_failed");
+  }
+  return photo;
+}
+
+async function shrink(file) {
+  const decoded = await openPhoto(file);
+  try {
+    const { image } = decoded;
+    if (!image.width || !image.height) {
+      throw photoError("photo_decode_failed");
+    }
+
+    let maxDimension = Math.min(2200, Math.max(image.width, image.height));
+    const minDimension = Math.min(900, maxDimension);
+    while (true) {
+      for (const quality of [0.92, 0.86, 0.8, 0.74]) {
+        const photo = renderJpeg(image, maxDimension, quality);
+        if (photo.length <= MAX_IMAGE_BASE64_CHARS) return photo;
+      }
+      if (maxDimension === minDimension) {
+        throw photoError("photo_too_large");
+      }
+      maxDimension = Math.max(minDimension, Math.floor(maxDimension * 0.8));
+    }
+  } finally {
+    decoded.dispose();
+  }
 }
 
 const blank = () => ({
@@ -88,7 +153,13 @@ export default function ScanRoute() {
   const read = useActionMutation("read-prescription");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(null);
+  const [previewPhoto, setPreviewPhoto] = useState(null);
   const [saved, setSaved] = useState(false);
+  useEffect(() => {
+    if (!state?.draft?.photo) return;
+    const { photo: _photo, ...draftWithoutPhoto } = state.draft;
+    update(() => ({ draft: draftWithoutPhoto }));
+  }, [state?.draft]);
   if (!state?.profile) return null;
   const draft = state.draft;
 
@@ -99,8 +170,33 @@ export default function ScanRoute() {
     setProblem(null);
     setBusy(true);
     try {
-      const photo = await shrink(file);
-      const result = await read.mutateAsync({ image: photo.split(",")[1] });
+      let photo;
+      try {
+        photo = await shrink(file);
+      } catch (error) {
+        setProblem(
+          error?.message === "photo_too_large"
+            ? "photoTooLarge"
+            : error?.message === "photo_prepare_failed"
+              ? "photoPrepareFail"
+              : "photoFormatFail",
+        );
+        return;
+      }
+
+      let result;
+      try {
+        result = await read.mutateAsync({
+          image: photo.slice("data:image/jpeg;base64,".length),
+        });
+      } catch (error) {
+        setProblem(
+          error?.errorCode === "prescription_unreadable"
+            ? "readFail"
+            : "readerUnavailable",
+        );
+        return;
+      }
       if (!result.isPrescription || !result.medicines.length) {
         setProblem("notRx");
         return;
@@ -121,7 +217,6 @@ export default function ScanRoute() {
         draft: {
           stage: "review",
           sample: false,
-          photo,
           patientName: result.patientName,
           date: result.date,
           unclear: result.unclear,
@@ -129,8 +224,7 @@ export default function ScanRoute() {
         },
       }));
       if (!kept) setProblem("saveFail");
-    } catch {
-      setProblem("readFail");
+      else setPreviewPhoto(photo);
     } finally {
       setBusy(false);
     }
@@ -184,14 +278,24 @@ export default function ScanRoute() {
         </label>
         <Big
           variant="quiet"
-          onClick={() => update(() => ({ draft: sample() }))}
+          onClick={() => {
+            setPreviewPhoto(null);
+            update(() => ({ draft: sample() }));
+          }}
         >
           {t("useSample")}
         </Big>
       </>
     );
 
-  if (draft.stage === "review") return <Review draft={draft} />;
+  if (draft.stage === "review")
+    return (
+      <Review
+        draft={draft}
+        photo={previewPhoto}
+        onDiscard={() => setPreviewPhoto(null)}
+      />
+    );
 
   if (draft.stage === "waiting")
     return (
@@ -210,7 +314,9 @@ export default function ScanRoute() {
   return (
     <Doctor
       draft={draft}
+      photo={previewPhoto}
       onSaved={() => {
+        setPreviewPhoto(null);
         setSaved(true);
         toTop();
       }}
@@ -218,17 +324,17 @@ export default function ScanRoute() {
   );
 }
 
-function Photo({ draft }) {
+function Photo({ draft, photo }) {
   const { t } = useT();
-  return draft.photo ? (
+  return photo ? (
     <img
-      src={draft.photo}
+      src={photo}
       alt={t("viewPhoto")}
       className="w-full rounded-2xl border"
     />
   ) : (
     <p className="rounded-2xl border-2 border-dashed p-4 text-center font-bold">
-      {t("samplePaper")}
+      {t(draft.sample ? "samplePaper" : "photoNotSaved")}
     </p>
   );
 }
@@ -248,7 +354,7 @@ function Flag({ show, canAccept, onAccept }) {
   );
 }
 
-function Review({ draft }) {
+function Review({ draft, photo, onDiscard }) {
   const { t, lang } = useT();
   const [discarding, setDiscarding] = useState(false);
 
@@ -266,7 +372,7 @@ function Review({ draft }) {
     <>
       <Title>{t("review")}</Title>
       <p className="text-xl">{t("reviewHelp")}</p>
-      <Photo draft={draft} />
+      <Photo draft={draft} photo={photo} />
 
       {["patientName", "date"].map((key) => (
         <div
@@ -419,7 +525,10 @@ function Review({ draft }) {
           <Big onClick={() => setDiscarding(false)}>{t("cancel")}</Big>
           <Big
             variant="secondary"
-            onClick={() => update(() => ({ draft: null }))}
+            onClick={() => {
+              onDiscard();
+              update(() => ({ draft: null }));
+            }}
           >
             {t("yesRemove")}
           </Big>
@@ -429,7 +538,7 @@ function Review({ draft }) {
   );
 }
 
-function Doctor({ draft, onSaved }) {
+function Doctor({ draft, photo, onSaved }) {
   const { t, time } = useT();
   const [failed, setFailed] = useState(false);
   return (
@@ -456,7 +565,7 @@ function Doctor({ draft, onSaved }) {
           </p>
         </Card>
       ))}
-      <Photo draft={draft} />
+      <Photo draft={draft} photo={photo} />
       {failed && (
         <p role="alert" className="font-bold text-destructive">
           {t("saveFail")}

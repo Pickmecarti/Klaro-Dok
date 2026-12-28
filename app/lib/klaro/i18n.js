@@ -99,13 +99,33 @@ const words = {
   uploadPhoto: ["Choose a photo", "Pumili ng litrato"],
   useSample: ["Try a sample prescription", "Subukan ang halimbawang reseta"],
   scanHelp: [
-    "Put the whole paper in the photo, in good light.",
-    "Isama ang buong papel sa litrato, sa maliwanag na lugar.",
+    "Fill the frame with the whole paper. Use even light, avoid flash glare, and tap the text to focus.",
+    "I-frame ang buong papel. Gumamit ng pantay na liwanag, iwasan ang silaw ng flash, at i-tap ang sulat para mag-focus.",
   ],
   reading: ["Reading your prescription…", "Binabasa ang reseta mo…"],
   readFail: [
-    "We could not read the photo. Try again in good light.",
-    "Hindi mabasa ang litrato. Subukan ulit sa maliwanag na lugar.",
+    "We could not read the prescription text. Avoid flash glare, move closer so the print is sharp, and try again.",
+    "Hindi mabasa ang sulat sa reseta. Iwasan ang silaw ng flash, ilapit para malinaw ang letra, at subukan ulit.",
+  ],
+  readerUnavailable: [
+    "The prescription reader could not connect. Check your internet and try again. If it keeps happening, the app's image-reading service needs attention.",
+    "Hindi makakonekta ang reader ng reseta. Tingnan ang internet at subukan ulit. Kung magpatuloy ito, kailangang ipaayos ang serbisyo sa pagbasa ng larawan ng app.",
+  ],
+  photoFormatFail: [
+    "This photo format could not be opened. Try a JPG or PNG photo.",
+    "Hindi mabuksan ang format ng larawang ito. Subukan ang JPG o PNG.",
+  ],
+  photoTooLarge: [
+    "This photo is still too large to prepare. Move closer and retake it, or choose a smaller photo.",
+    "Masyadong malaki ang larawang ito para ihanda. Lumapit at kumuha ulit ng litrato, o pumili ng mas maliit na larawan.",
+  ],
+  photoPrepareFail: [
+    "This browser could not prepare the photo. Update the browser or choose a JPG or PNG image.",
+    "Hindi naihanda ng browser ang larawan. I-update ang browser o pumili ng JPG o PNG.",
+  ],
+  photoNotSaved: [
+    "The prescription photo is shown only during this review and is not saved. Keep the paper nearby while checking details.",
+    "Ipinapakita lang ang larawan ng reseta habang sinusuri ito at hindi ito sine-save. Panatilihing malapit ang papel habang tinitingnan ang detalye.",
   ],
   notRx: [
     "We did not find a medicine in this photo. Please try again.",
@@ -324,8 +344,8 @@ const words = {
     "May account na ang numerong ito. Mag-log in na lang.",
   ],
   errWrongLogin: [
-    "Wrong phone number or password.",
-    "Mali ang numero ng telepono o password.",
+    "Wrong phone number or password. If you made this account before the recent update, it was not transferred. Choose “Create account” to set up this version; old records will not transfer automatically.",
+    "Mali ang numero o password. Kung ginawa ang account bago ang kamakailang update, hindi ito nailipat. Piliin ang “Gumawa ng account” para mag-set up sa bersyong ito; hindi awtomatikong maililipat ang dating mga record.",
   ],
   errRateLimited: [
     "Please wait a little before trying again.",
