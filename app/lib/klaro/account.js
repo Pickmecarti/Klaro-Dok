@@ -175,6 +175,30 @@ async function createPatientState(user, initialState) {
   subscribeToPatientState(user.id);
 }
 
+async function applyRemoteState(userId, remote) {
+  setCacheOwner(userId);
+  replaceState(remote.state);
+  revision = Number(remote.revision);
+  dirtyVersion = 0;
+  syncedVersion = 0;
+  setView({
+    status: "signedIn",
+    syncFailed: false,
+    realtimeFailed: false,
+    conflict: null,
+  });
+  subscribeToPatientState(userId);
+}
+
+async function loadOrCreatePatientState(user, fallbackState) {
+  const remote = await fetchPatientState(user.id);
+  if (remote) {
+    await applyRemoteState(user.id, remote);
+    return;
+  }
+  await createPatientState(user, fallbackState);
+}
+
 async function fetchPatientState(userId) {
   const { data, error } = await supabase
     .from(TABLE)
@@ -371,18 +395,7 @@ export async function checkSession() {
   try {
     const remote = await fetchPatientState(user.id);
     if (remote) {
-      setCacheOwner(user.id);
-      replaceState(remote.state);
-      revision = Number(remote.revision);
-      dirtyVersion = 0;
-      syncedVersion = 0;
-      setView({
-        status: "signedIn",
-        syncFailed: false,
-        realtimeFailed: false,
-        conflict: null,
-      });
-      subscribeToPatientState(user.id);
+      await applyRemoteState(user.id, remote);
       return;
     }
 
@@ -429,6 +442,9 @@ export async function register(phone, password, profile) {
     password,
   });
   if (error) return authErrorCode(error);
+  if (Array.isArray(data.user?.identities) && data.user.identities.length === 0) {
+    return "phone_taken";
+  }
 
   pendingRegistration = { phone: normalizedPhone, state: next };
   if (!data.session || !data.user) {
@@ -456,7 +472,7 @@ export async function verifyRegistration(token) {
   });
   if (error || !data.user) return error ? authErrorCode(error) : "network";
   try {
-    await createPatientState(data.user, state);
+    await loadOrCreatePatientState(data.user, state);
     pendingRegistration = null;
     return null;
   } catch {
@@ -481,7 +497,7 @@ export async function completeProfile(profile) {
   if (error || !data.session?.user) return "network";
   const state = { ...load(), profile };
   try {
-    await createPatientState(data.session.user, state);
+    await loadOrCreatePatientState(data.session.user, state);
     return null;
   } catch {
     replaceState(state);

@@ -25,7 +25,7 @@ const ERRORS = {
 
 export function AccountForm({ profileOnly = false }) {
   const { t } = useT();
-  const [mode, setMode] = useState("register");
+  const [mode, setMode] = useState("login");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
@@ -41,6 +41,14 @@ export function AccountForm({ profileOnly = false }) {
   useEffect(() => {
     setCanPickContact("contacts" in navigator && "ContactsManager" in window);
   }, []);
+
+  useEffect(() => {
+    if (profileOnly && mode === "verification") {
+      setMode("register");
+    }
+  }, [profileOnly, mode]);
+
+  const showVerification = !profileOnly && mode === "verification";
 
   const hasFamilyNumber = familyNumber.trim() !== "";
   const alertOn = alert && hasFamilyNumber;
@@ -105,7 +113,7 @@ export function AccountForm({ profileOnly = false }) {
   };
 
   const switchMode = () => {
-    if (profileOnly || mode === "verification") return;
+    if (profileOnly || showVerification) return;
     setMode(mode === "register" ? "login" : "register");
     setError(null);
   };
@@ -129,14 +137,14 @@ export function AccountForm({ profileOnly = false }) {
       <h1 className="text-2xl">
         {profileOnly
           ? t("finishProfile")
-          : mode === "verification"
+          : showVerification
             ? t("verifyPhone")
             : mode === "register"
               ? t("welcome")
               : t("logIn")}
       </h1>
 
-      {mode === "verification" ? (
+      {showVerification ? (
         <>
           <p className="text-base">{t("verifyPhoneHelp")}</p>
           <Field
@@ -245,7 +253,7 @@ export function AccountForm({ profileOnly = false }) {
         </p>
       )}
       <Big type="submit" disabled={busy}>
-        {mode === "verification"
+        {showVerification
           ? busy
             ? t("checkingCode")
             : t("verifyPhone")
@@ -255,7 +263,7 @@ export function AccountForm({ profileOnly = false }) {
               ? t("createAccount")
               : t("logIn")}
       </Big>
-      {mode === "verification" ? (
+      {showVerification ? (
         <Big variant="quiet" onClick={resendCode} disabled={busy}>
           {t("resendCode")}
         </Big>
