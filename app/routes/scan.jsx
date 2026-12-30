@@ -285,19 +285,28 @@ export default function ScanRoute() {
             className="sr-only"
           />
         </label>
-        {isDemoMode() && (
-          <p className="rounded-2xl bg-secondary p-4 text-xl">
-            {t("demoScanHelp")}
-          </p>
-        )}
+        <p className="rounded-2xl bg-secondary p-4 text-lg">{t("aiNotice")}</p>
         <Big
           variant="quiet"
           onClick={() => {
             setPreviewPhoto(null);
-            update(() => ({ draft: sample() }));
+            const base = sample();
+            const empty = { name: "", details: "", quantity: "", dosage: "" };
+            update(() => ({
+              draft: {
+                ...base,
+                sample: false,
+                patientName: state.profile?.name ?? "",
+                date: "",
+                unclear: [],
+                medicines: [
+                  { ...base.medicines[0], ...empty, times: [""], unclear: [] },
+                ],
+              },
+            }));
           }}
         >
-          {t("useSample")}
+          {t("typeIt")}
         </Big>
       </>
     );

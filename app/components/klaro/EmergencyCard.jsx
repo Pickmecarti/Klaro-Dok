@@ -120,7 +120,9 @@ export function EmergencyCard({ profile }) {
               .filter(([k]) => k !== "familyName")
               .map(([k, en, fil]) => (
                 <div key={k}>
-                  <dt className="text-xl font-bold">{lang === "fil" ? fil : en}</dt>
+                  <dt className="text-xl font-bold">
+                    {lang === "fil" ? fil : en}
+                  </dt>
                   <dd className="text-2xl">{shown(profile[k])}</dd>
                 </div>
               ))}

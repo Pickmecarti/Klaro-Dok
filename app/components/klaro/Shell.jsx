@@ -106,10 +106,12 @@ export function Confirmation({ text }) {
 export function FamilyNotice({ contact }) {
   const { t } = useT();
   return (
-    <p className="rounded-2xl bg-secondary p-4 text-lg font-bold">
-      {t("familyTold")} ({contact})
-      <span className="block text-base font-normal">{t("demoNoText")}</span>
-    </p>
+    <a
+      href={`sms:${String(contact ?? "").replace(/[^\d+]/g, "")}`}
+      className="flex min-h-14 items-center justify-center rounded-2xl bg-primary px-4 text-xl font-bold text-primary-foreground"
+    >
+      {t("textFamily")}
+    </a>
   );
 }
 
@@ -173,10 +175,7 @@ function Reminder({ state }) {
     return (
       <Modal key="family">
         <IconUsers size={64} className="mx-auto text-primary" aria-hidden />
-        <p className="rounded-xl bg-muted p-3 text-center text-lg font-bold">
-          {t("simAlert")}
-        </p>
-        <Title>{t("familyAlertTitle")}</Title>
+        <Title>{t("textFamily")}</Title>
         <p className="text-xl">{t("alertBody")}</p>
         <p className="text-xl font-bold">
           {m.name} · {time(popup.time)}
@@ -184,7 +183,12 @@ function Reminder({ state }) {
         <p className="text-lg">
           {t("alertTo")} {state.profile?.familyContact}
         </p>
-        <p className="text-base">{t("demoNoText")}</p>
+        <a
+          href={`sms:${String(state.profile?.familyContact ?? "").replace(/[^\d+]/g, "")}`}
+          className="flex min-h-14 items-center justify-center rounded-2xl bg-primary px-4 text-xl font-bold text-primary-foreground"
+        >
+          {t("textFamily")}
+        </a>
         <Big onClick={close}>{t("ok")}</Big>
       </Modal>
     );

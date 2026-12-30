@@ -57,11 +57,6 @@ export default function HomeRoute() {
 
   return (
     <>
-      {isDemoMode() && (
-        <Card className="border-sun bg-sun text-sun-foreground">
-          <p className="font-bold">{t("demoBanner")}</p>
-        </Card>
-      )}
       {state.draft ? (
         <Card className="border-sun bg-sun text-sun-foreground">
           <p className="text-2xl font-bold">
@@ -103,47 +98,6 @@ export default function HomeRoute() {
       )}
 
       <FamilySettings profile={state.profile} />
-
-      <details className="rounded-2xl border border-dashed p-4">
-        <summary className="cursor-pointer font-bold">{t("demo")}</summary>
-        <div className="mt-3 space-y-3">
-          <Big
-            variant="secondary"
-            disabled={!state.medicines.length}
-            onClick={demoDose}
-          >
-            {t("demoDose")}
-          </Big>
-          <Big
-            variant="secondary"
-            disabled={!next}
-            onClick={() =>
-              next &&
-              update(() => ({
-                popup: { type: "appointment", id: next.id, when: "soon" },
-              }))
-            }
-          >
-            {t("demoAppt")}
-          </Big>
-          <Big
-            variant="secondary"
-            onClick={() => update((s) => ({ fastDemo: !s.fastDemo }))}
-          >
-            {state.fastDemo ? t("fastOn") : t("fastOff")}
-          </Big>
-          <p className="text-base">{t("fastHelp")}</p>
-          <Big
-            variant="quiet"
-            onClick={() => {
-              setResetFailed(false);
-              setErasing(true);
-            }}
-          >
-            {t("demoReset")}
-          </Big>
-        </div>
-      </details>
 
       {erasing && (
         <Modal>

@@ -1,7 +1,13 @@
 import { IconArrowBackUp, IconCheck } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 
-import { at, canUndo, markTaken, todaysDoses, undoTaken } from "@/lib/klaro/store";
+import {
+  at,
+  canUndo,
+  markTaken,
+  todaysDoses,
+  undoTaken,
+} from "@/lib/klaro/store";
 
 import { ReadAloud } from "./ReadAloud";
 import { Confirmation } from "./Shell";
@@ -38,7 +44,9 @@ export function DoseList({ state }) {
         <Card key={`${d.medicine.id}${d.time}`}>
           {missed(d) && (!i || !missed(ordered[i - 1])) && (
             <h3 className="text-xl font-bold text-destructive">
-              {lang === "fil" ? "Mga nalampasang gamot" : "Missed medicine today"}
+              {lang === "fil"
+                ? "Mga nalampasang gamot"
+                : "Missed medicine today"}
             </h3>
           )}
           <p className="text-3xl font-bold text-primary">{time(d.time)}</p>

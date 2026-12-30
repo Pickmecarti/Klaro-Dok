@@ -118,6 +118,12 @@ const words = {
   ],
   takePhoto: ["Take a photo", "Kumuha ng litrato"],
   uploadPhoto: ["Choose a photo", "Pumili ng litrato"],
+  typeIt: ["Type it in myself", "Ako ang magta-type"],
+  textFamily: ["Text my family", "I-text ang pamilya"],
+  aiNotice: [
+    "Your photo is sent to an online AI service to be read. It can make mistakes, so check every part.",
+    "Ipinapadala ang litrato sa online na AI para basahin. Maaari itong magkamali, kaya suriin ang lahat.",
+  ],
   useSample: ["Try a sample prescription", "Subukan ang halimbawang reseta"],
   scanHelp: [
     "Fill the frame with the whole paper. Use even light, avoid flash glare, and tap the text to focus.",
@@ -258,8 +264,8 @@ const words = {
     "Ipaalam sa pamilya ko kung hindi namarkahan ang gamot",
   ],
   alertAskHelp: [
-    "Only works with a family number. Right now it is a demo, so no real message is sent.",
-    "Gumagana lang kung may numero ng pamilya. Demo pa ito, kaya walang totoong mensaheng naipapadala.",
+    "If a dose is not marked, the app offers a button to text your family. You press send.",
+    "Kung hindi namarkahan ang gamot, may lalabas na button para i-text ang pamilya. Ikaw ang magpapadala.",
   ],
   familySaved: ["Saved.", "Na-save."],
   save: ["Save", "I-save"],
