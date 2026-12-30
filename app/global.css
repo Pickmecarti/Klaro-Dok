@@ -329,14 +329,57 @@ h1, h2 { text-wrap: balance; }
 input, select, textarea { scroll-margin-block: 7rem; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
-/* Clinic design: calm mint background, white cards, teal accents */
-body { background: linear-gradient(180deg, #e3f4f1 0, #f5faf9 320px) fixed; }
-.klaro-header { background: #fff; border-bottom: 1px solid #d5e9e5; box-shadow: 0 2px 12px rgb(11 107 94 / 0.08); }
-.klaro-hero { position: relative; overflow: hidden; background: linear-gradient(135deg, #0b6b5e, #128c7e); box-shadow: 0 10px 24px rgb(11 107 94 / 0.25); }
-.klaro-hero h1, .klaro-hero p { position: relative; color: #fff; }
-.klaro-hero::after { content: "+"; position: absolute; right: 0.5rem; bottom: -3.5rem; font: 700 11rem/1 sans-serif; color: rgb(255 255 255 / 0.13); pointer-events: none; }
-.klaro-card { border-color: #d5e9e5; box-shadow: 0 6px 18px rgb(15 60 55 / 0.08); }
-.klaro-card:not([class*="bg-sun"]):not([class*="bg-destructive"]):not([class*="bg-primary"]) { border-top: 5px solid #128c7e; }
-#klaro-main { padding-top: 1rem; }
-#klaro-main input, #klaro-main select, #klaro-main textarea { background: #fff; border-color: #9cc5be; }
-.klaro-nav { margin: 0 0.75rem 0.75rem; border: 1px solid #d5e9e5; border-radius: 1.5rem; padding: 0.4rem; box-shadow: 0 8px 24px rgb(15 60 55 / 0.16); }
+/* Clinic design: crisp hospital-grade mint-slate background, white chart cards, deep teal accents */
+body {
+  background: linear-gradient(180deg, #e6f3f0 0, #f4f8f7 280px) fixed;
+}
+.klaro-header {
+  background: #ffffff;
+  border-bottom: 1px solid #cfe3df;
+  box-shadow: 0 2px 10px rgb(12 110 99 / 0.06);
+}
+.klaro-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0b665b 0%, #0f8274 100%);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  box-shadow: 0 10px 26px rgb(11 102 91 / 0.22);
+}
+.klaro-hero h1,
+.klaro-hero p {
+  position: relative;
+  color: #fff;
+}
+.klaro-hero::after {
+  content: "+";
+  position: absolute;
+  right: 0.75rem;
+  bottom: -3.25rem;
+  font: 700 10.5rem/1 sans-serif;
+  color: rgb(255 255 255 / 0.11);
+  pointer-events: none;
+}
+.klaro-card {
+  border: 1px solid #d2e4e0;
+  box-shadow: 0 4px 14px rgb(15 60 55 / 0.06);
+}
+.klaro-card:not([class*="bg-sun"]):not([class*="bg-destructive"]):not([class*="bg-primary"]):not([class*="border-l-"]) {
+  border-top: 4px solid #0f8274;
+}
+#klaro-main {
+  padding-top: 0.75rem;
+}
+#klaro-main input,
+#klaro-main select,
+#klaro-main textarea {
+  background: #ffffff;
+  border-color: #96bfb8;
+}
+.klaro-nav {
+  margin: 0 0.75rem 0.75rem;
+  border: 1px solid #cfe3df;
+  border-radius: 1.5rem;
+  padding: 0.4rem;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgb(15 60 55 / 0.14);
+}

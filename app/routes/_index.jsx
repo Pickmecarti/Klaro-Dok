@@ -1,4 +1,4 @@
-import { IconMapPin } from "@tabler/icons-react";
+import { IconCalendarEvent, IconMapPin, IconPhoneCall, IconStethoscope } from "@tabler/icons-react";
 import { useState } from "react";
 import { Link } from "react-router";
 
@@ -70,16 +70,21 @@ export default function HomeRoute() {
       ) : null}
 
       <Card className="border-primary bg-primary text-primary-foreground">
-        <h2 className="text-xl font-bold">{t("nextAppt")}</h2>
+        <div className="flex items-center gap-2.5">
+          <IconCalendarEvent size={24} aria-hidden />
+          <h2 className="text-xl font-bold">{t("nextAppt")}</h2>
+        </div>
         {next ? (
           upcoming.slice(0, 2).map((a) => (
-            <div key={a.id} className="rounded-2xl bg-card p-3 text-foreground">
-              <p className="text-xl font-bold">
+            <div key={a.id} className="space-y-1 rounded-2xl bg-card p-4 text-foreground shadow-xs">
+              <p className="text-xl font-bold text-primary">
                 {day(a.date)} · {time(a.time)}
               </p>
-              <p>{a.doctor}</p>
-              <p className="flex items-center gap-2">
-                <IconMapPin aria-hidden /> {a.location}
+              <p className="flex items-center gap-2 font-bold">
+                <IconStethoscope size={18} className="text-primary" aria-hidden /> {a.doctor}
+              </p>
+              <p className="flex items-center gap-2 text-muted-foreground">
+                <IconMapPin size={18} aria-hidden /> {a.location}
               </p>
             </div>
           ))
@@ -93,6 +98,7 @@ export default function HomeRoute() {
       <EmergencyCard profile={state.profile} />
       {tel && (
         <a href={`tel:${tel}`} className={buttonClass("secondary")}>
+          <IconPhoneCall aria-hidden />
           {t("callFamily")}
         </a>
       )}

@@ -1,3 +1,4 @@
+import { IconFirstAidKit } from "@tabler/icons-react";
 import { useState } from "react";
 
 import { update } from "@/lib/klaro/store";
@@ -39,13 +40,18 @@ export function EmergencyCard({ profile }) {
   };
 
   return (
-    <Card className="border-2 border-foreground">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-2xl font-bold">{t("ecTitle")}</h2>
+    <Card className="border-2 border-primary/40">
+      <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
+        <div className="flex items-center gap-2.5">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+            <IconFirstAidKit size={24} aria-hidden />
+          </span>
+          <h2 className="text-2xl font-bold text-foreground">{t("ecTitle")}</h2>
+        </div>
         {!editing && (
           <Big
             variant="secondary"
-            className="w-auto"
+            className="w-auto min-h-12 px-4 py-2 text-lg"
             onClick={() => setEditing(true)}
           >
             {t("ecEdit")}
@@ -102,39 +108,55 @@ export function EmergencyCard({ profile }) {
         </form>
       ) : (
         <div className="space-y-4">
-          <p className="text-lg">{t("ecHelp")}</p>
-          <dl className="space-y-4">
-            <div>
-              <dt className="text-xl font-bold">{t("ecName")}</dt>
-              <dd className="text-2xl">{profile.name}</dd>
+          <p className="text-base text-muted-foreground">{t("ecHelp")}</p>
+          <dl className="space-y-3">
+            <div className="rounded-2xl bg-muted/60 p-3">
+              <dt className="text-sm font-bold tracking-wide text-muted-foreground uppercase">
+                {t("ecName")}
+              </dt>
+              <dd className="text-2xl font-bold">{profile.name}</dd>
             </div>
-            <div>
-              <dt className="text-xl font-bold">{t("ecFamily")}</dt>
-              <dd className="text-2xl">
+            <div className="grid grid-cols-2 gap-3">
+              {extra
+                .filter(([k]) => ["birthdate", "sex", "bloodType", "relationship"].includes(k))
+                .map(([k, en, fil]) => (
+                  <div key={k} className="rounded-2xl border border-border/70 bg-background p-3">
+                    <dt className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+                      {lang === "fil" ? fil : en}
+                    </dt>
+                    <dd className="mt-0.5 text-lg font-bold">{shown(profile[k])}</dd>
+                  </div>
+                ))}
+            </div>
+            <div className="rounded-2xl border border-border/70 bg-background p-3">
+              <dt className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+                {lang === "fil" ? "Tirahan" : "Address"}
+              </dt>
+              <dd className="mt-0.5 text-lg">{shown(profile.address)}</dd>
+            </div>
+            <div className="rounded-2xl border border-border/70 bg-background p-3">
+              <dt className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+                {t("ecFamily")}
+              </dt>
+              <dd className="mt-0.5 text-xl font-bold">
                 {profile.familyName ? `${profile.familyName} · ` : ""}
                 {shown(profile.familyContact)}
               </dd>
-              <dd className="text-lg">{t("ecFamilyHint")}</dd>
+              <dd className="text-sm text-muted-foreground">{t("ecFamilyHint")}</dd>
             </div>
-            {extra
-              .filter(([k]) => k !== "familyName")
-              .map(([k, en, fil]) => (
-                <div key={k}>
-                  <dt className="text-xl font-bold">
-                    {lang === "fil" ? fil : en}
-                  </dt>
-                  <dd className="text-2xl">{shown(profile[k])}</dd>
-                </div>
-              ))}
-            <div>
-              <dt className="text-xl font-bold">{t("ecAllergies")}</dt>
-              <dd className="whitespace-pre-line text-2xl">
+            <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-3">
+              <dt className="text-sm font-bold tracking-wide text-destructive uppercase">
+                {t("ecAllergies")}
+              </dt>
+              <dd className="mt-0.5 whitespace-pre-line text-xl font-bold">
                 {shown(profile.allergies)}
               </dd>
             </div>
-            <div>
-              <dt className="text-xl font-bold">{t("ecConditions")}</dt>
-              <dd className="whitespace-pre-line text-2xl">
+            <div className="rounded-2xl border border-border/70 bg-muted/50 p-3">
+              <dt className="text-sm font-bold tracking-wide text-muted-foreground uppercase">
+                {t("ecConditions")}
+              </dt>
+              <dd className="mt-0.5 whitespace-pre-line text-xl font-bold">
                 {shown(profile.conditions)}
               </dd>
             </div>

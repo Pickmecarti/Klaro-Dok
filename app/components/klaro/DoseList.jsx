@@ -1,4 +1,4 @@
-import { IconArrowBackUp, IconCheck } from "@tabler/icons-react";
+import { IconArrowBackUp, IconCheck, IconClock, IconPill } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 
 import {
@@ -8,6 +8,7 @@ import {
   todaysDoses,
   undoTaken,
 } from "@/lib/klaro/store";
+import { cn } from "@/lib/utils";
 
 import { ReadAloud } from "./ReadAloud";
 import { Confirmation } from "./Shell";
@@ -40,18 +41,57 @@ export function DoseList({ state }) {
       {doses.length === 0 && (
         <p>{t(state.medicines.length ? "noDoses" : "noMeds")}</p>
       )}
-      {ordered.map((d, i) => (
-        <Card key={`${d.medicine.id}${d.time}`}>
-          {missed(d) && (!i || !missed(ordered[i - 1])) && (
-            <h3 className="text-xl font-bold text-destructive">
-              {lang === "fil"
-                ? "Mga nalampasang gamot"
-                : "Missed medicine today"}
-            </h3>
-          )}
-          <p className="text-3xl font-bold text-primary">{time(d.time)}</p>
-          <p className="text-xl font-bold">{d.medicine.name}</p>
-          <p>{d.medicine.dosage}</p>
+      {ordered.map((d, i) => {
+        const isMissed = missed(d);
+        return (
+          <Card
+            key={`${d.medicine.id}${d.time}`}
+            className={cn(
+              isMissed && "border-l-4 border-l-destructive bg-destructive/5",
+            )}
+          >
+            {isMissed && (!i || !missed(ordered[i - 1])) && (
+              <h3 className="text-xl font-bold text-destructive">
+                {lang === "fil"
+                  ? "Mga nalampasang gamot"
+                  : "Missed medicine today"}
+              </h3>
+            )}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="flex items-center gap-2 text-2xl font-bold text-primary">
+                <IconClock size={22} aria-hidden />
+                {time(d.time)}
+              </p>
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-bold",
+                  d.taken
+                    ? "bg-secondary text-primary"
+                    : isMissed
+                      ? "bg-destructive/15 text-destructive"
+                      : "bg-muted text-muted-foreground",
+                )}
+              >
+                {d.taken ? (
+                  <IconCheck size={16} aria-hidden />
+                ) : (
+                  <IconPill size={16} aria-hidden />
+                )}
+                {d.taken
+                  ? lang === "fil"
+                    ? "Nainom na"
+                    : "Taken"
+                  : isMissed
+                    ? lang === "fil"
+                      ? "Nalampasan"
+                      : "Missed"
+                    : lang === "fil"
+                      ? "Nakatakda"
+                      : "Scheduled"}
+              </span>
+            </div>
+            <p className="text-xl font-bold">{d.medicine.name}</p>
+            <p className="text-muted-foreground">{d.medicine.dosage}</p>
           <ReadAloud
             text={[d.medicine.name, d.medicine.dosage, time(d.time)].join(". ")}
           />
@@ -79,7 +119,8 @@ export function DoseList({ state }) {
             </div>
           )}
         </Card>
-      ))}
+        );
+      })}
       {done && (
         <Modal>
           <Confirmation text={t("medTaken")} />

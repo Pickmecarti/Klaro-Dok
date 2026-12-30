@@ -294,11 +294,21 @@ export function Shell({ children }) {
                   <p className="font-bold text-primary">{t("tagline")}</p>
                 </div>
               ) : (
-                <img
-                  src={appPath("/icon-192.png")}
-                  alt="Klaro, Dok!"
-                  className="size-14 rounded-2xl"
-                />
+                <div className="flex items-center gap-3">
+                  <img
+                    src={appPath("/icon-192.png")}
+                    alt="Klaro, Dok!"
+                    className="size-12 rounded-2xl border border-border/60 shadow-xs"
+                  />
+                  <div className="leading-tight">
+                    <p className="font-display text-2xl text-primary">
+                      Klaro, Dok!
+                    </p>
+                    <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+                      {t("tagline")}
+                    </p>
+                  </div>
+                </div>
               )}
               <div className="flex flex-wrap items-center gap-2">
                 <LanguageButton />
@@ -306,7 +316,11 @@ export function Shell({ children }) {
               </div>
             </header>
             {showApp && pathname === "/" && (
-              <div className="klaro-hero mx-4 my-3 rounded-3xl p-5">
+              <div className="klaro-hero mx-4 mt-3 mb-1 rounded-3xl p-5">
+                <span className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold tracking-wider text-white uppercase">
+                  <span className="size-2 rounded-full bg-emerald-300" />
+                  {lang === "fil" ? "Rekord ng Pasyente" : "Patient Care Chart"}
+                </span>
                 <h1 className="font-display text-3xl text-primary">
                   {t(
                     new Date().getHours() < 12
@@ -317,7 +331,7 @@ export function Shell({ children }) {
                   )}
                   , {state.profile?.name}!
                 </h1>
-                <p className="text-xl">
+                <p className="mt-1 text-lg text-white/90">
                   {new Date().toLocaleDateString(locale(lang), {
                     dateStyle: "full",
                   })}
