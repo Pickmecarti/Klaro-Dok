@@ -47,7 +47,7 @@ export function Big({ variant, className, ...props }) {
 
 export function Card({ className, children }) {
   return (
-    <div className={cn("space-y-3 rounded-3xl border bg-card p-5", className)}>
+    <div className={cn("klaro-card space-y-3 rounded-3xl border bg-card p-5", className)}>
       {children}
     </div>
   );

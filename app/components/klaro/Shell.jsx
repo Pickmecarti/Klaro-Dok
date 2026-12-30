@@ -285,7 +285,7 @@ export function Shell({ children }) {
           </p>
         ) : (
           <>
-            <header className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+            <header className="klaro-header flex flex-wrap items-center justify-between gap-3 px-5 py-3">
               {!showApp ? (
                 <div>
                   <p className="font-display text-4xl text-primary">
@@ -306,7 +306,7 @@ export function Shell({ children }) {
               </div>
             </header>
             {showApp && pathname === "/" && (
-              <div className="px-5 pb-3">
+              <div className="klaro-hero mx-4 my-3 rounded-3xl p-5">
                 <h1 className="font-display text-3xl text-primary">
                   {t(
                     new Date().getHours() < 12
@@ -387,7 +387,7 @@ export function Shell({ children }) {
               ) : null}
             </main>
             {showApp && (
-              <nav className="grid grid-cols-4 gap-1 border-t-2 bg-card p-1">
+              <nav className="klaro-nav grid grid-cols-4 gap-1 border-t-2 bg-card p-1">
                 {tabs.map(({ to, word, icon: Icon }) => (
                   <NavLink
                     key={to}
